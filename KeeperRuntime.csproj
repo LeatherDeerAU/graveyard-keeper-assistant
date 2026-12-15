@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- SDK supplies the compiler; all framework references come from Unity/Mono. -->
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <NoStdLib>true</NoStdLib>
+    <LangVersion>5</LangVersion>
+  </PropertyGroup>
+  <Import Project="Sources.props" />
+  <Import Project="GameReferences.props" />
+  <ItemGroup><Compile Include="@(CoreSource);@(RuntimeSource)" /></ItemGroup>
+  <PropertyGroup Condition="'$(KeeperUiReview)' == 'true'">
+    <DefineConstants>$(DefineConstants);KEEPER_UI_REVIEW</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(KeeperUiReview)' == 'true'"><Compile Include="@(UiReviewSource)" /></ItemGroup>
+</Project>

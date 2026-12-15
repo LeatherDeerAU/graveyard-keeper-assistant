@@ -1,0 +1,76 @@
+name: Trusted candidate build
+
+on:
+  workflow_dispatch:
+    inputs:
+      attest:
+        description: Record GitHub build attestations (requires repository support)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trusted-candidate-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'LeatherDeerAU/graveyard-keeper-assistant' && github.ref_type == 'tag'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: Windows
+            runner: keeper-release-windows
+          - target: macOS
+            runner: keeper-release-macos
+    runs-on: [self-hosted, '${{ matrix.runner }}']
+    environment: keeper-release
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@d4c94342e560b34958eacfc5d055d21461ed1c5d # v5.0.0
+        with:
+          global-json-file: global.json
+      - name: Build from a tagged main commit and compare installed references
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+          TARGET: ${{ matrix.target }}
+          OUTPUT: ${{ runner.temp }}/keeper-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          git branch -f main refs/remotes/origin/main
+          args=()
+          if [[ "$TARGET" == Windows ]]; then
+            args+=(--installer-deps "${KEEPER_INSTALLER_DEPS:?}" --net48 "${KEEPER_NET48:?}")
+            if [[ -n "${KEEPER_LEGACY_PACKAGE:-}" ]]; then args+=(--legacy "$KEEPER_LEGACY_PACKAGE"); fi
+          fi
+          if [[ -n "${KEEPER_PREVIOUS_PACKAGE:-}" ]]; then args+=(--previous "$KEEPER_PREVIOUS_PACKAGE"); fi
+          python scripts/keeper.py package --tag "$TAG" --target "$TARGET" \
+            --references "${KEEPER_RELEASE_REFERENCES:?}" --compare-game "${KEEPER_GAME_ROOT:?}" \
+            --output "$OUTPUT" "${args[@]}"
+      - uses: actions/attest-build-provenance@e4d4f7c39adfa4c260fb5c147f0622000aa14b99 # v4.0.0
+        if: inputs.attest && matrix.target == 'Windows'
+        with:
+          subject-path: |
+            ${{ runner.temp }}/keeper-candidate-${{ github.run_id }}-${{ github.run_attempt }}/*.zip
+            ${{ runner.temp }}/keeper-candidate-${{ github.run_id }}-${{ github.run_attempt }}/*.exe
+      - uses: actions/attest-build-provenance@e4d4f7c39adfa4c260fb5c147f0622000aa14b99 # v4.0.0
+        if: inputs.attest && matrix.target == 'macOS'
+        with:
+          subject-path: ${{ runner.temp }}/keeper-candidate-${{ github.run_id }}-${{ github.run_attempt }}/*.zip
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: candidate-${{ matrix.target }}
+          path: ${{ runner.temp }}/keeper-candidate-${{ github.run_id }}-${{ github.run_attempt }}/*
+          if-no-files-found: error
+          retention-days: 7

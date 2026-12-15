@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <!-- Exclude CandidateAssemblyFiles so test outputs cannot shadow Unity or offline DLLs. -->
+    <AssemblySearchPaths>{HintPathFromItem};{TargetFrameworkDirectory};{RawFileName}</AssemblySearchPaths>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <TestSuite Condition="'$(TestSuite)' == ''">PlannerTests</TestSuite>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory).cache/msbuild/$(MSBuildProjectName)/$(TestSuite)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)builds/msbuild/$(MSBuildProjectName)/$(TestSuite)/</BaseOutputPath>
+    <KeeperGameRoot Condition="'$(KeeperGameRoot)' == ''">$(KEEPER_GAME_ROOT)</KeeperGameRoot>
+    <KeeperManagedRoot Condition="'$(KeeperManagedRoot)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">$(KeeperGameRoot)/Graveyard Keeper.app/Contents/Resources/Data/Managed</KeeperManagedRoot>
+    <KeeperManagedRoot Condition="'$(KeeperManagedRoot)' == ''">$(KeeperGameRoot)/Graveyard Keeper_Data/Managed</KeeperManagedRoot>
+  </PropertyGroup>
+</Project>

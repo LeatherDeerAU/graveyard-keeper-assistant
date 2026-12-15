@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="{{lang}}"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keeper Assistant · {{Automatic checks}}</title>
+<style>
+body{margin:0;background:#f6f5f0;color:#242c30;font:16px/1.5 system-ui;display:flex;flex-direction:column;height:100dvh}
+header{background:#173f39;color:white;padding:1em 3vw;display:flex;flex-wrap:wrap;gap:.45em 1.4em;align-items:center}
+strong{font-size:1.15em}#audit{color:#ffdc98}nav{display:flex;gap:.6em;flex-wrap:wrap}
+a{color:inherit;text-underline-offset:.25em;padding:.35em .6em;border-radius:.35em}
+a[aria-current=true]{background:#e2eee6;color:#173f39;text-decoration:none}
+iframe{width:100%;border:0;flex:1}
+</style>
+<header><strong>Keeper Assistant</strong><span id="status"></span><span id="audit"></span><nav></nav></header>
+<iframe title="{{Frame comparison}}" name="comparison"></iframe>
+<script>
+let version
+function showRun(data) {
+  if (version === data.version) return
+  version = data.version
+  document.getElementById("status").textContent = data.message
+  const audit = data.audit
+  document.getElementById("audit").textContent = audit ?
+    "{{Misses before and after the index update}} · " + audit.missed.length + " → " +
+      audit.refreshed.missed.length + " · {{incomparable or unstable}} " + audit.inconclusive.length : ""
+  const nav = document.querySelector("nav")
+  nav.replaceChildren()
+  if (audit) {
+    const link = document.createElement("a")
+    link.href = audit.href
+    link.textContent = "{{Selection audit}}"
+    link.target = "_blank"
+    nav.append(link)
+  }
+  for (const run of data.runs) {
+    const link = document.createElement("a")
+    link.href = run.href
+    link.target = "comparison"
+    const title = run.name === "early" ? "{{Early save}}" : "{{Main save}}"
+    link.textContent = title + " · " + run.total + " {{frames}} · " + run.changed + " {{changes}} · " + run.issues + " {{issues}}"
+    link.onclick = event => {
+      event.preventDefault()
+      document.querySelector("iframe").src = link.href
+      for (const a of nav.children) a.setAttribute("aria-current", a === link)
+    }
+    nav.append(link)
+  }
+  const first = nav.querySelector('[target="comparison"]')
+  if (first) first.click()
+  if (!data.runs.length) document.querySelector("iframe").src = "about:blank"
+}
+function update() {
+  const script = document.createElement("script")
+  script.src = "latest.js?" + Date.now()
+  script.onload = script.onerror = () => { script.remove(); setTimeout(update, 2500) }
+  document.head.append(script)
+}
+update()
+</script></html>

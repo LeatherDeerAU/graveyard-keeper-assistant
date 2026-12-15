@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="{{lang}}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{Keeper Assistant}} · {{UI review}}</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1840px;padding:0 3vw 6rem;background:#f6f5f0;color:#242c30;font:16px/1.5 system-ui}
+header{padding:1.5em 0 0}h1,h2{margin:.25em 0;letter-spacing:-.03em}p,details,footer{margin:.55rem 0;color:#525c61}
+summary,button,select{cursor:pointer}details,footer,p,h2,.trace{overflow-wrap:anywhere}nav{display:flex;flex-wrap:wrap;gap:.45rem;margin:1em 0;align-items:center}
+button,select{color:#224c44;font:inherit;font-weight:550;background:transparent;border:1px solid #afbab6;padding:.38em .9em;border-radius:6px;max-width:100%}
+button[aria-pressed=true]{color:white;background:#194f43;border-color:#194f43}a{color:#166553;text-underline-offset:3px}
+button:hover,select:hover{border-color:#194f43}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #ad6d23;outline-offset:3px}
+section{padding:1.8rem 0;border-top:1px solid #cbd0cb}figure{margin:0;min-width:0;flex:1}
+.frames{display:flex;gap:14px;align-items:start}.viewport{background:#222732;aspect-ratio:var(--ratio);overflow:hidden;position:relative}
+figcaption{font-weight:600;margin-bottom:.4rem}img{display:block;width:var(--width)}section.flip figure{cursor:pointer}
+section.zoom .viewport{aspect-ratio:var(--focus)}section.zoom img{position:absolute;width:var(--zoom);left:var(--left);top:var(--top)}
+.impact{border-block:1px solid #cbd0cb;padding:1rem 0;margin-top:1rem}.impact summary{color:#194f43}
+.links{display:flex;flex-wrap:wrap;gap:.45rem 1rem}.trace{font-size:.9rem;color:#525c61}
+.warning{background:#fce9d3;border-left:3px solid #ab530c;padding:.6em 1em;color:#763809;overflow-wrap:anywhere}
+#jump{flex:1 1 270px;min-width:0}.focus{margin-left:auto}.filters{padding:.75rem 0}.trace code{font-size:.98em}
+section:target,.impact details:target{outline:2px solid #bc812c;outline-offset:6px;scroll-margin:16px}
+#empty{text-align:center;padding:2rem}
+@media(max-width:850px){.frames{display:block}figure+figure{margin-top:.9rem}h1{font-size:1.5rem}h2{font-size:1.2rem}button,select{padding:.35rem .65rem;font-size:.92em}.focus{margin-left:0}}
+</style>
+<header><!--header--></header>
+<main><!--cases--></main>
+<p id="empty" hidden>{{No frames match these filters.}}</p>
+<script>
+const main = document.querySelector("main")
+const cases = [...main.querySelectorAll("section")]
+const language = document.getElementById("lang")
+const jump = document.getElementById("jump")
+const filters = [...document.querySelectorAll("[data-filter]")]
+let filter = filters.find(b => b.getAttribute("aria-pressed") === "true").dataset.filter
+function refresh() {
+  let matches = 0
+  for (const [i, section] of cases.entries()) {
+    const row = section.dataset
+    const unchanged = row.changed !== "1" || row.comparable !== "1"
+    const skip = filter === "review" && unchanged && row.issue !== "1" ||
+                 filter === "changed" && unchanged ||
+                 filter === "issues" && row.issue !== "1"
+    section.hidden = skip || Boolean(language?.value && language.value !== row.lang)
+    jump.options[i + 1].hidden = section.hidden
+    if (!section.hidden) matches++
+  }
+  jump.value = ""
+  document.getElementById("empty").hidden = matches > 0
+  for (const button of filters) button.setAttribute("aria-pressed", button.dataset.filter === filter)
+}
+function navigate(id) {
+  const target = document.getElementById(id)
+  if (!target) return
+  if (target.matches("details")) target.open = true
+  if (target.matches("section") && target.hidden) {
+    filter = "all"
+    if (language) language.value = ""
+    refresh()
+  }
+  target.scrollIntoView({block:"start"})
+}
+for (const b of filters) b.onclick = () => { filter = b.dataset.filter; refresh() }
+if (language) language.onchange = refresh
+jump.onchange = () => {
+  const id = jump.value
+  if (!id) return
+  location.hash = id
+  navigate(id)
+}
+window.addEventListener("hashchange", () => navigate(location.hash.slice(1)))
+document.addEventListener("click", event => {
+  const anchor = event.target.closest('a[href^="#"]')
+  if (anchor) navigate(anchor.hash.slice(1))
+})
+main.addEventListener("click", event => {
+  const section = event.target.closest("section")
+  if (!section) return
+  const focus = event.target.closest(".focus")
+  if (focus) {
+    const active = section.classList.toggle("zoom")
+    focus.setAttribute("aria-pressed", active)
+    focus.textContent = active ? "{{Full view}}" : "{{Zoom to change}}"
+    return
+  }
+  let mode = event.target.dataset.mode
+  if (section.classList.contains("flip") && event.target.closest("figure")) mode = "flip"
+  if (!mode) return
+  const previous = section.querySelector('[data-view="before"]')
+  const visible = mode === "flip" ? (previous.hidden ? "before" : "after") : mode
+  section.classList.toggle("flip", mode === "flip")
+  for (const button of section.querySelectorAll("button[data-mode]"))
+    button.setAttribute("aria-pressed", button.dataset.mode === mode)
+  for (const figure of section.querySelectorAll("figure"))
+    figure.hidden = mode === "pair" ? !["before","after"].includes(figure.dataset.view) : figure.dataset.view !== visible
+})
+refresh()
+if (location.hash) navigate(location.hash.slice(1))
+</script>
+</html>

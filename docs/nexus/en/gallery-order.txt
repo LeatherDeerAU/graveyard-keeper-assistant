@@ -1,0 +1,22 @@
+01	00.jpeg	Keeper Assistant
+02	gallery/01-honey.jpg	Search all your chests at once
+03	gallery/02-apiary.jpg	Give your chests names you’ll remember
+04	gallery/03-wine.jpg	Find buyers right from your backpack
+05	gallery/04-prices.jpg	See who pays more
+06	gallery/05-chain.jpg	Trace recipes back to raw materials
+07	gallery/06-ink.jpg	Plan materials for a whole batch
+08	gallery/07-budget.jpg	Check supplies for all your goals
+09	gallery/08-juice.jpg	Fetch only what the station needs
+10	gallery/09-methods.jpg	Find another way to craft
+11	gallery/10-yard.jpg	Spot the right workstation at a glance
+12	gallery/11-lentils.jpg	See when crops are ready
+13	gallery/12-tent.jpg	Keep your quest in sight
+14	gallery/13-adam.jpg	Find a character by name
+15	gallery/14-controls.jpg	Browse tabs without a mouse
+16	gallery/15-acid-search.jpg	What did the Astrologer ask for?
+17	gallery/16-diary.jpg	Why does he need acid?
+18	gallery/17-acid-recipe.jpg	See what’s missing
+19	gallery/18-acid-chain.jpg	Trace each ingredient to its source
+20	gallery/19-acid-shelf.jpg	Skip the hunt for a bat wing
+21	gallery/20-acid-pin.jpg	Pin a goal for one vial
+22	gallery/21-acid-hud.jpg	Track your progress

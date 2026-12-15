@@ -1,0 +1,22 @@
+Keeper Assistant · Steam 1.407 · macOS x64 · Rosetta on Apple Silicon · BepInEx 5.4.23.3
+https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.3
+
+1. Quit the game and back up your saves and BepInEx/KeeperAssistant. In Steam open Installed Files → Browse.
+   If needed, extract BepInEx macOS x64 there. Keep a working loader.
+   Upgrading from a split build? Move KeeperLoader.dll and its .manifest.json out of BepInEx/plugins first.
+2. Copy only BepInEx/plugins/KeeperAssistant/KeeperAssistant.dll to the same path under the game folder.
+   In Terminal, from the game folder run sh ./run_bepinex.sh './Graveyard Keeper.app' each time.
+   Load a save. Fn+F8 toggles the notebook. Check the version and build under gear → About.
+
+Update by replacing just that DLL. To remove it, move it out of plugins. For rollback restore the previous
+plugin files and your data backup. Keep user-state, languages and shared BepInEx. Use one install method.
+
+1. Закрой игру, скопируй сейвы и BepInEx/KeeperAssistant в безопасное место. В Steam открой «Установленные файлы» → «Обзор».
+   Если нужно, распакуй сюда BepInEx macOS x64. Сохрани рабочий загрузчик.
+   При переходе со старой сборки вынеси KeeperLoader.dll и его .manifest.json за пределы BepInEx/plugins.
+2. Скопируй только BepInEx/plugins/KeeperAssistant/KeeperAssistant.dll по тому же пути в папке игры.
+   Каждый раз запускай из папки игры в Терминале командой sh ./run_bepinex.sh './Graveyard Keeper.app'
+   Загрузи сейв. Fn+F8 открывает блокнот. Версия и сборка видны в меню шестерёнки → «О моде».
+
+Для обновления замени эту DLL, для удаления вынеси её из plugins. Для отката верни файлы предыдущей
+версии и копию данных. Сохрани user-state, languages и общий BepInEx. Используй один способ установки.

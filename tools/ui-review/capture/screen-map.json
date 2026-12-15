@@ -1,0 +1,209 @@
+{
+  "diagnostics": {
+    "title": "Bug report",
+    "sources": ["src/Host/KeeperDiagnostics.cs", "src/Host/DiagnosticFiles.cs", "src/UI/OverlayWindow.cs", "src/UI/NotebookPopup.cs", "tools/ui-review/capture/Experiments.cs"],
+    "cases": ["rd-scale", "rd-report", "rd-about"],
+    "scales": [100, 150, 200],
+    "keys": ["window.report", "window.about", "window.build", "window.copy", "window.copied", "window.platform"],
+    "guide": ["Bug report"],
+    "flows": ["How do I report a bug?"],
+    "screenshots": ["docs/product/screenshots/routes/about-en.png", "docs/product/screenshots/routes/about-ru.png"],
+    "gallery": []
+  },
+  "rd": {
+    "title": "Estimates, navigation and hovered items",
+    "sources": ["tools/ui-review/capture/Experiments.cs", "tools/ui-review/capture/cases-rd.json"],
+    "cases": ["rd-about", "rd-budget-closed", "rd-budget", "rd-budget-stock", "rd-budget-remote", "rd-budget-return", "rd-focus", "rd-focus-narrow", "rd-focus-pad", "rd-launcher", "rd-select", "rd-return", "rd-scale", "rd-report", "rd-pack", "rd-pack-tip", "rd-pack-sale", "rd-workbench", "rd-inspect", "rd-trade", "rd-retarget", "rd-budget-ready", "rd-budget-hidden", "rd-focus-day", "rd-focus-map", "rd-focus-catalog", "rd-focus-pin", "rd-focus-release"],
+    "guide": ["Estimates, navigation and hovered items"],
+    "flows": ["How do I inspect something in a chest?", "Do I have enough wood for two orders?", "How do I pick a recipe with the keyboard?"],
+    "screenshots": [],
+    "gallery": ["wine", "budget", "controls"],
+    "quick": ["rd-pack", "rd-budget", "rd-focus"]
+  },
+  "shortcut": {
+    "title": "Hovered item",
+    "sources": ["src/Game/NativeItemShortcut.cs", "src/Game/KeeperHotkeys.cs", "src/UI/ShortcutHints.cs"],
+    "cases": ["rd-pack", "rd-pack-tip", "rd-pack-sale", "rd-workbench", "rd-inspect", "rd-trade", "rd-retarget"],
+    "quick": "rd-pack",
+    "keys": ["inspect."],
+    "guide": ["Estimates, navigation and hovered items"],
+    "flows": ["How do I inspect something in a chest?"],
+    "screenshots": [],
+    "gallery": ["wine"]
+  },
+  "budget": {
+    "title": "Material budget",
+    "sources": ["src/Features/Inventory/InventoryPanel.cs", "src/Features/Goals/MaterialBudget.cs", "src/Features/Goals/GoalsPanel.cs", "src/Localization/GoalText.cs"],
+    "cases": ["rd-budget-closed", "rd-budget", "rd-budget-stock", "rd-budget-remote", "rd-budget-return", "rd-budget-ready", "rd-budget-hidden"],
+    "quick": "rd-budget",
+    "keys": ["budget."],
+    "guide": ["Estimates, navigation and hovered items"],
+    "flows": ["Do I have enough wood for two orders?"],
+    "screenshots": [],
+    "gallery": ["budget"]
+  },
+  "navigation": {
+    "title": "Keyboard controls",
+    "sources": ["src/UI/NotebookLayout.cs", "src/UI/ShortcutHints.cs", "src/Game/KeeperHotkeys.cs", "src/UI/OverlayWindow.Navigation.cs", "src/UI/NotebookCursor.cs"],
+    "cases": ["rd-focus", "rd-focus-narrow", "rd-focus-pad", "rd-launcher", "rd-select", "rd-return", "rd-scale", "rd-report", "rd-about", "rd-focus-day", "rd-focus-map", "rd-focus-catalog", "rd-focus-pin", "rd-focus-release"],
+    "quick": "rd-focus",
+    "keys": ["window.navigation"],
+    "guide": ["Estimates, navigation and hovered items"],
+    "flows": ["How do I pick a recipe with the keyboard?"],
+    "screenshots": [],
+    "gallery": ["controls"]
+  },
+  "states": {
+    "title": "Goals, named storage and markers",
+    "sources": ["tools/ui-review/capture/*.cs", "tools/ui-review/capture/capture*.py", "tools/ui-review/capture/screen_map.py", "tools/ui-review/capture/screen-map.json", "tools/ui-review/capture/report.html", "tools/ui-review/capture/cases-states.json", "tools/ui-review/capture/coverage_map.py", "tools/ui-review/capture/auto_review.py", "tools/ui-review/capture/coverage/*.cs", "tools/ui-review/capture/dashboard.html"],
+    "cases": ["state-partial", "state-have", "state-chest", "state-empty", "state-mark", "state-inspect", "state-move", "state-off", "state-hidden", "state-hud"],
+    "guide": ["Quests, goals and HUD", "Calendar, characters and world", "Catalog, sales and stock"],
+    "flows": ["How do I make ten bottles of ink?", "How do I name a chest?", "What can I do today?"],
+    "screenshots": ["docs/product/screenshots/routes/find-npc.webp", "docs/product/screenshots/routes/move-marker.webp", "docs/product/screenshots/goal-ingredients.webp"],
+    "gallery": ["honey", "apiary", "ink", "adam", "acid-hud"],
+    "quick": "state-partial"
+  },
+  "now": {
+    "title": "Now and calendar",
+    "sources": ["src/Features/Now/*.cs", "src/UI/NowGameTheme.cs"],
+    "cases": ["calendar", "tomorrow", "adam", "horadric", "merchant"],
+    "guide": ["Calendar, characters and world"],
+    "flows": ["What can I do today?"],
+    "screenshots": ["docs/product/screenshots/routes/calendar.webp", "docs/product/screenshots/routes/find-npc.webp", "docs/product/screenshots/routes/english.webp"],
+    "gallery": ["budget", "adam"],
+    "also": ["night", "visits"],
+    "keys": ["calendar.", "now."],
+    "quick": "calendar"
+  },
+  "npc": {
+    "title": "Availability, entrances and map",
+    "sources": ["src/Game/Npc*.cs", "src/Game/InteractionHintBounds.cs", "src/UI/Npc*.cs", "src/UI/MapStatusLayout.cs", "src/Features/Now/NpcAvailability.cs"],
+    "cases": ["adam", "farmer", "farm-map", "carrot", "acid-finder", "quests-available", "native-map", "map-tavern"],
+    "guide": ["Calendar, characters and world", "Quests, goals and HUD", "Catalog, sales and stock"],
+    "flows": ["What can I do today?", "Who should I talk to after a break?", "How do I choose a buyer?"],
+    "screenshots": ["docs/product/screenshots/routes/calendar.webp", "docs/product/screenshots/routes/find-npc.webp", "docs/product/screenshots/routes/npc-map.webp", "docs/product/screenshots/routes/tavern.webp", "docs/product/screenshots/routes/buyers.webp", "docs/product/screenshots/routes/quest-list.webp", "docs/product/screenshots/routes/quest-card.webp"],
+    "gallery": ["wine", "prices", "tent", "adam", "acid-search", "diary"],
+    "also": ["night", "visits"],
+    "keys": ["npc."],
+    "quick": "farmer"
+  },
+  "quests": {
+    "title": "Quests, filters and dialogue",
+    "sources": ["src/Features/Quests/*.cs", "src/UI/Quest*.cs", "src/UI/NativeQuestReturn.cs", "src/Game/NativeQuestHud.cs", "src/Localization/DialogueText.cs", "src/Localization/GuideText.cs"],
+    "cases": ["quests-active", "quests-available", "quests-completed", "quests-hud", "quests-search", "acid-finder", "acid-dialogue", "quest-hud"],
+    "guide": ["Quests, goals and HUD"],
+    "flows": ["Who should I talk to after a break?", "How do I track a quest while playing?"],
+    "screenshots": ["docs/product/screenshots/routes/quest-list.webp", "docs/product/screenshots/routes/quest-dialogue.webp", "docs/product/screenshots/routes/quest-card.webp", "docs/product/screenshots/routes/quest-goal.webp", "docs/product/screenshots/routes/quest-hud.webp", "docs/product/screenshots/merchant.webp", "docs/product/screenshots/native-gerry.webp"],
+    "gallery": ["tent", "acid-search", "diary"],
+    "keys": ["quests.", "quest."],
+    "quick": "quests-active"
+  },
+  "recipes": {
+    "title": "Catalog, crafting, chains and methods",
+    "sources": ["src/Features/Recipes/RecipesPanel*.cs", "src/Features/Recipes/KeeperRecipes.cs", "src/Features/Recipes/ItemKnowledge.cs", "src/Features/Recipes/ItemAvailability.cs", "src/Features/Recipes/StationGuide.cs", "src/Features/Recipes/ConstructionSites.cs", "src/Game/RecipeCatalogReader.cs", "src/Game/CarriedInventoryReader.cs", "src/UI/RecipeTheme.cs", "src/UI/ItemBrowserTheme.cs", "src/Core/CatalogModels.cs", "src/Core/ItemQualities.cs", "src/Localization/KnowledgeText.cs", "src/Features/Recipes/RecipeChain.cs", "src/Features/Recipes/RecipeGathering.cs", "src/Features/Recipes/RecipeIndex.cs"],
+    "cases": ["recipes-all", "recipes-now", "recipes-missing", "recipes-no-station", "ink-search", "ink", "ink-chain", "health-methods", "berry"],
+    "guide": ["Catalog, sales and stock"],
+    "flows": ["What can I craft from my backpack?", "What should I bring to the kitchen?", "How do I make ten bottles of ink?", "Where should I build a trunk?"],
+    "screenshots": ["docs/product/screenshots/routes/catalog.webp", "docs/product/screenshots/routes/methods.webp", "docs/product/screenshots/routes/juice.webp", "docs/product/screenshots/routes/kitchen.webp", "docs/product/screenshots/routes/ink-chain.webp", "docs/product/screenshots/yard-box-site.webp", "docs/product/screenshots/garden-box-site.webp"],
+    "gallery": ["chain", "ink", "juice", "methods", "acid-recipe", "acid-chain", "acid-pin"],
+    "keys": ["recipes.", "recipe."],
+    "quick": "ink-chain"
+  },
+  "uses": {
+    "title": "Uses for dough and peat",
+    "sources": ["src/Features/Recipes/RecipeApplications.cs", "src/Features/Recipes/RecipesPanel.cs", "src/Features/Recipes/RecipeIndex.cs", "src/Features/Recipes/KeeperRecipes.cs", "src/UI/RecipeTheme.cs"],
+    "cases": ["dough", "rd-inspect"],
+    "guide": ["Catalog, sales and stock"],
+    "flows": ["What can I make with dough?", "How do I inspect something in a chest?"],
+    "screenshots": ["docs/product/screenshots/routes/dough.webp"],
+    "gallery": ["wine", "prices"],
+    "quick": "dough"
+  },
+  "sales": {
+    "title": "Sales and prices",
+    "sources": ["src/Features/Recipes/ItemSales*.cs", "src/Game/VendorQuoteReader.cs", "src/Game/SaleRouteReader.cs", "src/UI/NotebookMoney.cs", "src/UI/NotebookQuantitySlider.cs", "src/Core/KeeperMoney.cs", "src/Localization/MoneyText.cs", "src/Localization/SalesText.cs", "src/Features/Recipes/RecipesPanel.cs"],
+    "cases": ["firewood", "wine"],
+    "guide": ["Catalog, sales and stock"],
+    "flows": ["How do I choose a buyer?"],
+    "screenshots": ["docs/product/screenshots/routes/buyers.webp"],
+    "gallery": ["wine", "prices"],
+    "also": ["night"],
+    "keys": ["sales."],
+    "quick": "wine"
+  },
+  "stock": {
+    "title": "Stock and markers",
+    "sources": ["src/Features/Inventory/*.cs", "src/Game/Storage*.cs", "src/Game/WorldInventoryReader.cs", "src/Core/SnapshotInventory.cs", "src/UI/Storage*.cs", "src/UI/ItemBrowserTheme.cs"],
+    "cases": ["honey", "stock-storages", "garden-storage", "honey-marker", "native-chest"],
+    "guide": ["Catalog, sales and stock"],
+    "flows": ["Which chest holds my items?", "How do I name a chest?"],
+    "screenshots": ["docs/product/screenshots/routes/honey-search.webp", "docs/product/screenshots/routes/honey-source.webp", "docs/product/screenshots/routes/honey-marker.webp", "docs/product/screenshots/routes/apiary-name.webp", "docs/product/screenshots/routes/apiary-storage.webp", "docs/product/screenshots/routes/apiary-marker.webp"],
+    "gallery": ["honey", "apiary", "juice", "acid-shelf"],
+    "keys": ["stock.", "inventory."],
+    "quick": "honey"
+  },
+  "goals": {
+    "title": "Pinning and goal steps",
+    "sources": ["src/Features/Goals/*.cs", "src/Game/CraftOutputObserver.cs", "src/Persistence/GoalSession.cs", "src/Localization/GoalText.cs", "src/UI/NotebookQuantitySlider.cs", "src/Core/SnapshotInventory.cs"],
+    "cases": ["draft", "goal-page", "goal-hud"],
+    "guide": ["Quests, goals and HUD"],
+    "flows": ["How do I make ten bottles of ink?", "What does 20 out of 100 mean?"],
+    "screenshots": ["docs/product/screenshots/routes/ink-target.webp", "docs/product/screenshots/routes/ink-en.webp", "docs/product/screenshots/routes/ink-partial.webp", "docs/product/screenshots/routes/ink-ready.webp", "docs/product/screenshots/routes/ink-compact.webp", "docs/product/screenshots/routes/tent-hud.webp", "docs/product/screenshots/routes/goal-disabled.webp", "docs/product/screenshots/routes/ink-hud.webp", "docs/product/screenshots/carrot-detail.webp", "docs/product/screenshots/goals-overlay.webp", "docs/product/screenshots/goal-ingredients.webp"],
+    "gallery": ["ink", "budget", "acid-pin", "acid-hud"],
+    "keys": ["goals."],
+    "quick": "goal-page",
+    "exclude": ["src/Features/Goals/MaterialBudget.cs"]
+  },
+  "hud": {
+    "title": "Goals on the HUD",
+    "sources": ["src/UI/Goal*.cs", "src/Features/Goals/GoalsPanel.cs", "src/Game/NativeQuestHud.cs", "src/Localization/GoalText.cs"],
+    "cases": ["goal-hud", "quest-hud"],
+    "guide": ["Quests, goals and HUD"],
+    "flows": ["How do I track a quest while playing?", "How do I make ten bottles of ink?"],
+    "screenshots": ["docs/product/screenshots/routes/quest-hud.webp", "docs/product/screenshots/routes/ink-hud.webp", "docs/product/screenshots/goals-overlay.webp"],
+    "gallery": ["tent", "acid-hud"],
+    "quick": "goal-hud"
+  },
+  "world": {
+    "title": "World, F7 and crops",
+    "sources": ["src/Features/World/*.cs", "src/Game/WorldObject*.cs", "src/Game/WorldSpriteOutline.cs", "src/UI/World*.cs", "src/Game/KeeperHotkeys.cs"],
+    "cases": ["world-f7", "crop"],
+    "guide": ["Calendar, characters and world"],
+    "flows": ["How do I see workstations and check a crop?"],
+    "screenshots": ["docs/product/screenshots/routes/yard.webp", "docs/product/screenshots/routes/wheat-growing.webp", "docs/product/screenshots/routes/lentils-ready.webp"],
+    "gallery": ["yard", "lentils"],
+    "keys": ["world."],
+    "quick": "world-f7"
+  },
+  "night": {
+    "title": "Night, Adam and the Astrologer",
+    "sources": [],
+    "cases": ["adam-night", "adam-night-en", "road-ru", "road-en"],
+    "guide": ["Calendar, characters and world"],
+    "flows": ["What can I do today?"],
+    "screenshots": ["docs/product/screenshots/routes/calendar.webp", "docs/product/screenshots/routes/find-npc.webp"],
+    "gallery": ["adam"],
+    "quick": "road"
+  },
+  "visits": {
+    "title": "Bishop’s day",
+    "sources": [],
+    "cases": ["bishop-day", "bishop-day-en", "yard-f7"],
+    "guide": ["Calendar, characters and world"],
+    "flows": ["What can I do today?"],
+    "screenshots": ["docs/product/screenshots/routes/calendar.webp"],
+    "gallery": ["adam"],
+    "quick": "bishop-day"
+  },
+  "smoke": {
+    "title": "Shared controls across all four tabs",
+    "sources": ["src/UI/NotebookLayout.cs", "src/UI/NotebookTheme.cs", "src/UI/NotebookPalette.cs", "src/UI/NotebookShellTheme.cs", "src/UI/NotebookPopup.cs", "src/UI/Overlay*.cs", "src/UI/KeeperDisplay.cs", "src/Persistence/AssistantSession.cs", "src/Persistence/Keeper*.cs", "src/Persistence/PanelAccess.cs", "src/Runtime/AssistantRuntime.cs", "src/Runtime/KeeperAssistant.cs", "src/Game/GameSnapshotReader.cs", "src/Game/Item*.cs", "src/Game/OverlayInputGuard.cs", "src/Game/KeeperHotkeys.cs", "src/Core/GameSnapshot.cs", "src/Core/KeeperRules.cs", "src/Core/KeeperText.cs", "src/Localization/ModText.cs", "src/Localization/InterfaceText.cs", "src/Localization/LanguagePacks.cs", "Sources.props", "translations/en.template.json", "src/Host/*.cs", "tools/ui-review/capture/BackgroundPlayer.mm"],
+    "cases": ["calendar", "quests-active", "ink", "honey"],
+    "guide": ["Shared controls and scale"],
+    "flows": ["What can I do today?", "Who should I talk to after a break?", "How do I make ten bottles of ink?", "Which chest holds my items?", "How do I change the notebook language?"],
+    "screenshots": ["docs/product/screenshots/routes/calendar.webp", "docs/product/screenshots/routes/quest-list.webp", "docs/product/screenshots/routes/ink-chain.webp", "docs/product/screenshots/routes/honey-search.webp", "docs/product/screenshots/routes/english.webp"],
+    "gallery": ["cover", "honey", "ink", "adam", "controls", "acid-search"],
+    "scales": [100, 150, 176, 200],
+    "exclude": ["src/UI/OverlayWindow.Navigation.cs"]
+  }
+}

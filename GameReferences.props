@@ -1,0 +1,21 @@
+<Project>
+  <ItemGroup>
+    <GameReference Include="mscorlib;System;System.Core;System.IO.Compression;netstandard;Assembly-CSharp;Assembly-CSharp-firstpass;Newtonsoft.Json;UnityEngine;UnityEngine.CoreModule;UnityEngine.IMGUIModule;UnityEngine.InputLegacyModule;UnityEngine.TextRenderingModule" />
+    <Reference Include="@(GameReference)">
+      <HintPath>$(KeeperManagedRoot)/%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="BepInEx">
+      <HintPath>$(KeeperGameRoot)/BepInEx/core/BepInEx.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(KeeperGameRoot)/BepInEx/core/0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <Target Name="CheckGameReferences" BeforeTargets="ResolveReferences">
+    <Error Condition="!Exists('$(KeeperManagedRoot)/Assembly-CSharp.dll')" Text="Set KEEPER_GAME_ROOT or KeeperGameRoot to the installed game (KeeperManagedRoot can override its Managed directory)." />
+    <Error Condition="!Exists('$(KeeperGameRoot)/BepInEx/core/BepInEx.dll')" Text="BepInEx 5 must be installed in KeeperGameRoot." />
+  </Target>
+</Project>

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>5</LangVersion>
+    <UseAppHost>false</UseAppHost>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(KeeperJsonPath)' == ''">
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RestoreLockedMode>true</RestoreLockedMode>
+    <NuGetLockFilePath>tests/packages.lock.json</NuGetLockFilePath>
+  </PropertyGroup>
+  <Import Project="Sources.props" />
+  <ItemGroup>
+    <SelectedTest Include="@(KeeperTest->WithMetadataValue('Identity', '$(TestSuite)'))" />
+    <Compile Include="@(CoreSource);tests/$(TestSuite).cs" />
+    <PackageReference Include="Newtonsoft.Json" Version="[13.0.4]" Condition="'$(KeeperJsonPath)' == ''" />
+    <Reference Include="Newtonsoft.Json" Condition="'$(KeeperJsonPath)' != ''"><HintPath>$(KeeperJsonPath)</HintPath></Reference>
+  </ItemGroup>
+  <PropertyGroup><StartupObject>@(SelectedTest->'%(EntryPoint)')</StartupObject></PropertyGroup>
+  <Target Name="CheckJsonReference" BeforeTargets="ResolveReferences">
+    <Error Condition="'$(KeeperJsonPath)' != '' and !Exists('$(KeeperJsonPath)')" Text="KeeperJsonPath must point to a local Newtonsoft.Json.dll." />
+  </Target>
+  <Target Name="CheckTestSuite" BeforeTargets="CoreCompile">
+    <!-- Batch metadata here so semicolon-separated extras become distinct source files. -->
+    <ItemGroup>
+      <Compile Include="%(SelectedTest.ExtraSource)" Condition="'%(SelectedTest.ExtraSource)' != ''" />
+    </ItemGroup>
+    <Error Condition="'@(SelectedTest)' == ''" Text="Unknown TestSuite: $(TestSuite). See Sources.props." />
+  </Target>
+</Project>

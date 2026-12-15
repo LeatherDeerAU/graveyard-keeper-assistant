@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "saveAddressHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "slotLabel": "2",
+  "dungeonSeed": 42,
+  "revision": 7,
+  "favorites": ["honey"],
+  "goals": [{"id":"p1","item":"wooden_plank","quantity":14,"componentRecipes":{}}],
+  "storageMeta": {"version":2,"byUniqueId":{"a":{"customName":"Planks","itemLabels":["wooden_plank"]}}}
+}

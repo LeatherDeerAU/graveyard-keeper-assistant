@@ -1,0 +1,6 @@
+[
+  {"id":"lentils-1-ru","screen":"recipe-craft","language":"ru","percent":176,"item":"box_vegetables_silver","title":"Lentils · marker 1","location":"home","fixture":{"openedStorages":["3562"]},"steps":[{"action":"markSource","ingredientIndex":2,"sourceIndex":0}]},
+  {"id":"lentils-2-ru","screen":"recipe-craft","language":"ru","percent":176,"item":"box_vegetables_silver","title":"Lentils · marker 2","location":"home","fixture":{"openedStorages":["3562"]},"steps":[{"action":"markSource","ingredientIndex":2,"sourceIndex":1}]},
+  {"id":"lentils-1-en","screen":"recipe-craft","language":"en","percent":176,"item":"box_vegetables_silver","title":"Lentils · marker 1","location":"home","fixture":{"openedStorages":["3562"]},"steps":[{"action":"markSource","ingredientIndex":2,"sourceIndex":0}]},
+  {"id":"lentils-2-en","screen":"recipe-craft","language":"en","percent":176,"item":"box_vegetables_silver","title":"Lentils · marker 2","location":"home","fixture":{"openedStorages":["3562"]},"steps":[{"action":"markSource","ingredientIndex":2,"sourceIndex":1}]}
+]

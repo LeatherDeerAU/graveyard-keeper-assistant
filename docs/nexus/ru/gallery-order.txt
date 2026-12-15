@@ -1,0 +1,22 @@
+01	00.jpeg	Блокнот хранителя
+02	gallery/01-honey.jpg	Найди нужный предмет в своих сундуках
+03	gallery/02-apiary.jpg	Дай сундукам понятные имена
+04	gallery/03-wine.jpg	Найди покупателя прямо из рюкзака
+05	gallery/04-prices.jpg	Узнай, кто заплатит больше
+06	gallery/05-chain.jpg	Разбери рецепт до сырья
+07	gallery/06-ink.jpg	Рассчитай материалы на всю партию
+08	gallery/07-budget.jpg	Проверь запасы для всех целей
+09	gallery/08-juice.jpg	Бери со склада только то, чего не хватает
+10	gallery/09-methods.jpg	Найди другой способ крафта
+11	gallery/10-yard.jpg	Найди нужный станок с первого взгляда
+12	gallery/11-lentils.jpg	Проверь, созрел ли урожай
+13	gallery/12-tent.jpg	Держи задание на виду
+14	gallery/13-adam.jpg	Найди персонажа по имени
+15	gallery/14-controls.jpg	Листай вкладки без мыши
+16	gallery/15-acid-search.jpg	Что просил Звездочёт?
+17	gallery/16-diary.jpg	Зачем ему кислота?
+18	gallery/17-acid-recipe.jpg	Проверь, чего не хватает
+19	gallery/18-acid-chain.jpg	Проследи цепочку до сырья
+20	gallery/19-acid-shelf.jpg	Крыло можно не искать
+21	gallery/20-acid-pin.jpg	Закрепи цель на один флакон
+22	gallery/21-acid-hud.jpg	Цель на виду

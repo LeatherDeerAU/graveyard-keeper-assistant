@@ -1,0 +1,54 @@
+name: Prepare GitHub draft and Nexus handoff
+
+on:
+  workflow_dispatch:
+    inputs:
+      attestations:
+        description: Require GitHub Artifact Attestations on the five candidate files
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keeper-release-draft-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    if: github.repository == 'LeatherDeerAU/graveyard-keeper-assistant' && github.ref_type == 'tag'
+    runs-on: [self-hosted, keeper-release-coordinator]
+    environment: keeper-release-draft
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      attestations: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@d4c94342e560b34958eacfc5d055d21461ed1c5d # v5.0.0
+        with:
+          global-json-file: global.json
+      - name: Verify the tested files and create a draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REQUIRE_ATTESTATIONS: ${{ inputs.attestations }}
+        run: |
+          git branch -f main refs/remotes/origin/main
+          args=()
+          if [[ "$REQUIRE_ATTESTATIONS" == true ]]; then args+=(--attested); fi
+          if [[ -n "${KEEPER_SIGNED_SETUP:-}" || -n "${KEEPER_SETUP_SIGNER_SHA256:-}" ]]; then
+            args+=(--signed-setup "${KEEPER_SIGNED_SETUP:?}" --signer-sha256 "${KEEPER_SETUP_SIGNER_SHA256:?}")
+            if [[ -n "${KEEPER_SIGNTOOL:-}" ]]; then args+=(--signtool "$KEEPER_SIGNTOOL"); fi
+          fi
+          python scripts/distribute.py --tag "$TAG" \
+            --macos "${KEEPER_MACOS_CANDIDATE:?}" --windows "${KEEPER_WINDOWS_CANDIDATE:?}" \
+            --macos-report "${KEEPER_MACOS_REPORT:?}" --windows-report "${KEEPER_WINDOWS_REPORT:?}" \
+            --vortex-report "${KEEPER_VORTEX_REPORT:?}" --lifecycle "${KEEPER_LIFECYCLE:?}" \
+            --notes "${KEEPER_RELEASE_NOTES:?}" --installer-deps "${KEEPER_INSTALLER_DEPS:?}" \
+            --output "${KEEPER_HANDOFF_ROOT:?}/$TAG-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "${args[@]}" --create-draft

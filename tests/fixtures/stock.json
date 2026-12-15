@@ -1,0 +1,8 @@
+{
+  "inventory": [{"id":"wooden_plank","count":2}],
+  "stores": [
+    {"id":"a","name":"Yard","zoneId":"yard","items":[{"id":"wooden_plank","count":8}]},
+    {"id":"b","name":"Home","zoneId":"home","items":[{"id":"honey","count":3}]},
+    {"id":"c","name":"Empty","zoneId":"yard","items":[]}
+  ]
+}

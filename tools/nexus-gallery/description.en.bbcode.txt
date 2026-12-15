@@ -1,0 +1,84 @@
+[b]0.5.0 · Steam 1.407[/b] · macOS and experimental Windows builds. Choose one installation method.
+
+[b]Search all your chests at once[/b]
+
+Open Stock and type “honey”. If the notebook is closed, press [b]F8[/b]. Expand the result to see how much you’re carrying and what’s in each chest. Hit Mark and follow the arrow. You can even click the quill on an open chest, give it a name and search for that name next time.
+
+[b]Find buyers right from your backpack[/b]
+
+Hover over a bottle in your backpack and press [b]F6[/b] to see who buys that quality of wine and what they pay. On Mac, you may need Fn + F6.
+
+More than one buyer? Compare prices under [b]Sell[/b]. Even when you’re out of firewood, you can check the listed price per piece. The coins under a buyer’s name show their cash on hand.
+
+[b]Trace recipes back to raw materials[/b]
+
+Open the ink recipe and expand black paint to see the graphite powder you’ll need. Press [b]Shift + F6[/b] on a backpack item to check its uses. At a workstation, F6 opens the selected recipe if the notebook has it.
+
+[b]Plan materials for a whole batch[/b]
+
+Say you need ten bottles of ink. Pick the recipe, open the goal form and enter 10. Each craft makes five, so the list shows what you’ll need for two crafts. You’ll need two flasks, two units of water and two of black paint.
+
+Choose [b]Have[/b] to count what’s already in stock, or [b]Craft more[/b] to track a fresh batch. Pin the goal and close the notebook. The checklist stays on screen while you work.
+
+Planning several batches? Open the estimate under [b]Now[/b]. If your fences and crosses need 14 planks and you have 10, the shortfall is 4. The list also shows how much your workstations can reach. It counts direct ingredients for your remaining batches and excludes quests, fuel and intermediate crafting steps.
+
+Check which ingredients your cooking table can reach. If you need apples for juice, click Mark to find the chest. Where a recipe has alternatives, open Methods to compare yields. For example, you can make health solution from cabbage or carrots.
+
+[b]Find a workstation and check your crops[/b]
+
+Use [b]F7[/b] to label workstations and containers. Hover over a garden bed to check on your crops.
+
+[b]Pick up where you left off[/b]
+
+[list]
+[*]Open [b]Quests[/b] to see what you promised a character. For supported quests, you can reread the conversation and open a recipe from the list of things to bring.
+[*]Pin a quest and close the notebook to keep the checklist on screen.
+[*]Check the six-day calendar in [b]Now[/b], find someone by name and put a marker on the map. A visitor who’s still on the way may not be ready to trade.
+[/list]
+
+A distant chest can count toward your total even if your workstation can’t reach it. Items on the ground, inside machines or in nested bags may be missing from Stock. The notebook won’t move items or complete quests for you.
+
+[b]Windows · testing[/b]
+
+Close the game and back up your saves. If Vortex manages this game, use only Vortex.
+
+[list]
+[*][b]Setup EXE[/b] — run the file, check the game folder and choose Install or Update. No extraction needed. Setup works offline, includes BepInEx 5.4.23.3 x86 and keeps a compatible loader. Requires .NET Framework 4.8.
+[*][b]Manual ZIP[/b] — if you already have [url=https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.3]BepInEx 5 x86[/url], copy BepInEx/plugins/KeeperAssistant/KeeperAssistant.dll to the same path under your game folder. Read START-HERE.txt before upgrading an older build.
+[*][b]Vortex ZIP[/b] — enable the [url=https://www.nexusmods.com/site/mods/571]Graveyard Keeper extension[/url]. If needed, choose Mods → Install BepInEx 32-bit. Install the Vortex archive, enable the mod and select Deploy.
+[/list]
+
+Start through Steam, load a save copy and check F8 → gear → About. Setup is unsigned. Keep security enabled if Windows blocks it. Third-Party Sources contains UnityDoorstop 4.4.0 source code (LGPL 2.1). You can skip that download when installing.
+
+[b]macOS build 0.5.0[/b]
+
+You need Graveyard Keeper 1.407 on Steam and [url=https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.3]BepInEx 5.4.23.3 for macOS x64[/url]. Apple Silicon also requires Rosetta.
+
+1. Quit the game and back up your saves. In Steam, open the game’s Properties → Installed Files → Browse.
+2. If you need BepInEx, extract it beside Graveyard Keeper.app. Move any old KeeperLoader.dll and its manifest outside plugins. Copy only BepInEx/plugins/KeeperAssistant/KeeperAssistant.dll from the mod ZIP to the same path under the game folder.
+3. Open Terminal in the game folder and run the command in START-HERE.txt from the mod ZIP. Use this command every time you play so BepInEx loads.
+4. Load a copy of your save. If the notebook is folded, press F8 or Fn + F8. English and Russian are included. The notebook follows the game language.
+
+[b]Controls[/b]
+
+With the notebook open, press Tab or click the left stick (L3 on an Xbox layout). Switch tabs with Tab or LB/RB. Press Ctrl + Tab or click the left stick again to return control to the game. Text entry requires a keyboard.
+
+To change shortcuts, edit the Hotkeys section of BepInEx/config/local.keeper.loader.cfg after the first launch. InspectItem defaults to F6, ToggleNotebook to F8, ToggleWorldLabels to F7. Set a shortcut to None to disable it.
+
+[b]Updates and removal[/b]
+
+Quit the game. With Setup, run the new EXE to update or the current one to roll back or remove the mod. With Vortex, manage the mod in Vortex. For manual installs, replace KeeperAssistant.dll or move it outside plugins. Keep BepInEx/KeeperAssistant/user-state and custom translations.
+
+[b]Found a bug?[/b]
+
+Include the steps, what you expected and what happened. For optional diagnostics, open the gear menu → Report a bug → Create ZIP. Review the archive before sharing. Keep saves and full logs private.
+
+[b]Credits[/b]
+
+Keeper Assistant is an unofficial mod. The MIT license covers our code. Graveyard Keeper and its artwork belong to their respective owners.
+
+[b]Use of AI[/b]
+[list]
+[*]I used OpenAI Codex to write and revise C# code, the notebook UI, tests and the text and layout of this page.
+[*]The cover illustration was generated with AI. The other slides show in-game screenshots. I set up a chest name, sample goals and stock counts on a test copy of a save.
+[/list]

@@ -1,0 +1,395 @@
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 68px;
+}
+body {
+  margin: 0;
+  color: #252b26;
+  background: #f7f5ed;
+  font:
+    17px/1.53 "Segoe UI",
+    Arial,
+    sans-serif;
+}
+a {
+  color: #165b49;
+  text-underline-offset: 0.18em;
+}
+header {
+  background: #19362f;
+  color: #f4f3e8;
+}
+header nav,
+main,
+footer {
+  max-width: 1480px;
+  margin: auto;
+  padding-inline: clamp(20px, 5vw, 88px);
+}
+header nav {
+  display: flex;
+  gap: clamp(14px, 4vw, 48px);
+  align-items: center;
+  min-height: 60px;
+}
+header a {
+  color: inherit;
+  text-decoration: none;
+  padding-block: 16px;
+}
+header a[aria-current] {
+  box-shadow: inset 0 -3px #efbb6b;
+}
+.mast {
+  padding-block: clamp(28px, 6vw, 82px) 25px;
+  border-bottom: 1px solid #aeb8a9;
+}
+.mast p {
+  margin: 0 0 8px;
+  color: #496452;
+}
+.mast h1 {
+  font:
+    500 clamp(42px, 6vw, 89px) / 1.03 Georgia,
+    serif;
+  letter-spacing: -0.043em;
+  margin: 0;
+}
+.layout:has(.rail) {
+  display: grid;
+  grid-template-columns: minmax(125px, 185px) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 60px);
+}
+.rail {
+  position: sticky;
+  top: 15px;
+  align-self: start;
+  display: grid;
+  max-height: 90vh;
+  overflow: auto;
+  padding-block: 24px;
+  gap: 10px;
+  font-size: 0.92em;
+}
+.rail a {
+  text-decoration: none;
+}
+.rail a:hover {
+  text-decoration: underline;
+}
+h2,
+h3 {
+  line-height: 1.16;
+}
+h2 {
+  font:
+    500 clamp(29px, 3vw, 48px) / 1.12 Georgia,
+    serif;
+  letter-spacing: -0.025em;
+  margin: 44px 0 20px;
+}
+h3 {
+  font-size: clamp(21px, 2vw, 28px);
+  margin: 0 0 12px;
+}
+.entry {
+  margin: 0 0 30px;
+  padding: 20px 0;
+  border-bottom: 1px solid #c8cbbd;
+}
+.entry p {
+  max-width: 82ch;
+}
+.intro p {
+  margin: 4px 0 16px;
+}
+.doors,
+.gallery,
+.painmap,
+.pair {
+  display: grid;
+  gap: 22px;
+}
+.doors {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 35px 0;
+}
+.doors img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.65;
+  object-fit: cover;
+}
+.doors h2 {
+  margin: 16px 0 0;
+  font-size: 32px;
+}
+.doors h2 a {
+  text-decoration: none;
+}
+figure {
+  min-width: 0;
+  margin: 0;
+}
+figure a {
+  display: block;
+  background: #18211f;
+}
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 60vh;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+figcaption {
+  font-size: 0.92em;
+  color: #3e5048;
+  margin: 7px 0 14px;
+}
+.pair,
+.painmap,
+.gallery {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pair img {
+  aspect-ratio: 16/9;
+}
+.sample .pictures a img {
+  height: 240px;
+}
+.sample .pictures figure ~ figure {
+  margin-top: 12px;
+}
+.sample h3,
+.painmap h3 {
+  font-size: 22px;
+}
+.painmap .entry,
+.sample {
+  margin: 0;
+}
+.filters {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.filters label {
+  display: grid;
+  font-size: 14px;
+  gap: 4px;
+}
+input,
+select,
+button {
+  font: inherit;
+  color: inherit;
+  background: #fffdf6;
+  border: 1px solid #a4ac9f;
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+button,
+summary {
+  cursor: pointer;
+}
+summary,
+.bridge {
+  color: #165b49;
+}
+summary {
+  font-weight: 600;
+}
+details {
+  margin-top: 12px;
+}
+details img {
+  max-width: 100%;
+}
+details a {
+  overflow-wrap: anywhere;
+}
+table {
+  border-collapse: collapse;
+  display: block;
+  overflow: auto;
+}
+td,
+th {
+  padding: 8px;
+  border-bottom: 1px solid #ced2c3;
+}
+footer {
+  margin-top: 40px;
+  padding-block: 30px;
+  border-top: 1px solid #b5c3b5;
+}
+dialog {
+  border: none;
+  background: #142521;
+  color: white;
+  max-width: 96vw;
+  padding: 16px;
+}
+dialog img {
+  display: block;
+  max-width: 90vw;
+  max-height: 78vh;
+  object-fit: contain;
+  margin: 8px auto;
+}
+dialog a {
+  color: white;
+}
+dialog button {
+  color: #204438;
+}
+dialog::backdrop {
+  background: #0d1712db;
+}
+.skip:not(:focus) {
+  position: absolute;
+  left: -9999px;
+}
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #b7640b;
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+.fold {
+  padding: 16px 0;
+}
+.entry:target {
+  outline: 2px solid #97ad95;
+  outline-offset: 3px;
+}
+p,
+figcaption,
+h2,
+h3 {
+  overflow-wrap: break-word;
+}
+@media (max-width: 850px) {
+  .layout:has(.rail) {
+    display: block;
+  }
+  .rail {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #bdc5b7;
+    padding: 15px 0;
+    max-height: none;
+  }
+  .rail a {
+    padding: 4px;
+  }
+  .doors {
+    gap: 16px;
+  }
+  .gallery {
+    gap: 16px;
+  }
+  .filters input {
+    width: 100%;
+  }
+}
+@media (max-width: 620px) {
+  body {
+    font-size: 16px;
+  }
+  header nav {
+    gap: 15px;
+    font-size: 14px;
+    flex-wrap: wrap;
+  }
+  .doors,
+  .pair,
+  .painmap,
+  .gallery {
+    grid-template-columns: 1fr;
+  }
+  .pictures {
+    gap: 4px;
+  }
+  .doors {
+    gap: 28px;
+  }
+  .filters > * {
+    max-width: 100%;
+  }
+  .filters select {
+    max-width: 100%;
+  }
+  .sample .pictures a img {
+    height: auto;
+  }
+  .mast h1 {
+    font-size: 43px;
+  }
+  .rail {
+    gap: 5px;
+  }
+  .entry {
+    margin-bottom: 10px;
+  }
+  h2 {
+    margin-top: 30px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+.pair img {
+  aspect-ratio: auto;
+  max-height: 420px;
+}
+.pair figure a {
+  background: #242735;
+}
+.doors img {
+  object-position: center;
+}
+.rail a:focus-visible {
+  outline-offset: 0;
+}
+.episodes {
+  display: none;
+}
+@media (max-width: 620px) {
+  .rail:has(.episodes) {
+    display: grid;
+  }
+  .episodes {
+    display: block;
+    justify-self: start;
+  }
+  .rail:has(.episodes[aria-expanded="false"]) a {
+    display: none;
+  }
+}
+.doors .cover {
+  display: flex;
+  align-items: center;
+  background: #242735;
+  aspect-ratio: 1.65;
+}
+.doors .cover img {
+  object-fit: contain;
+}
+.version {
+  color: #49584d;
+}
+
+.content p img { max-width: 100%; height: auto; }

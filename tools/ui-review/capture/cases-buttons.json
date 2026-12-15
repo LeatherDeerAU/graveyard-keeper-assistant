@@ -1,0 +1,6 @@
+[
+  {"id":"open-recipes-ru","screen":"calendar","title":"Choose a recipe","language":"ru","percent":150,"location":"home","steps":[{"action":"chooseRecipe"},{"capture":"open-recipes-ru"},{"action":"backToNow"},{"capture":"return-recipes-ru"}]},
+  {"id":"open-quests-ru","screen":"calendar","title":"Quest journal","language":"ru","percent":150,"location":"home","steps":[{"action":"openQuests"},{"capture":"open-quests-ru"},{"action":"backToNow"},{"capture":"return-quests-ru"}]},
+  {"id":"open-recipes-en","screen":"calendar","title":"Choose a recipe","language":"en","percent":200,"location":"home","steps":[{"action":"chooseRecipe"},{"capture":"open-recipes-en"},{"action":"backToNow"},{"capture":"return-recipes-en"}]},
+  {"id":"open-quests-en","screen":"calendar","title":"Quest journal","language":"en","percent":200,"location":"home","steps":[{"action":"openQuests"},{"capture":"open-quests-en"},{"action":"backToNow"},{"capture":"return-quests-en"}]}
+]

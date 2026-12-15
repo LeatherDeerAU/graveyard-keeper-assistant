@@ -1,0 +1,194 @@
+{
+  "resource_sha256": "e576d1b0b4a55c06ed3b067836158d3d2b2a6dd698b56211e305809117108829",
+  "balance_object": 150260,
+  "rows_start": 4195740,
+  "end": 4203332,
+  "count": 32,
+  "assembly_sha256": "e72e4270e4b88dd0a87ca23c9cf1750aec4c4a0fedb40b6d2dae7902fc9c7fd8",
+  "legacy_writers": [
+    {"task": "astrologer_diary", "owner": "npc_astrologer", "state": "Visible", "offset": "IL_0348"},
+    {"task": "merchant_trade", "owner": "npc_merchant", "state": "Visible", "offset": "IL_0778"},
+    {"task": "s_ev_21_take_hair", "owner": "donkey", "state": "Complete", "offset": "IL_2757"},
+    {"task": "s_ev_8_teodoro", "owner": "npc_marquis_teodoro_jr", "state": "Complete", "offset": "IL_2916"},
+    {"task": "s_ev_41_koukol", "owner": "npc_hunchback", "state": "Complete", "offset": "IL_295c"},
+    {"task": "s_ev_26_3_teodoro_ask", "owner": "npc_marquis_teodoro_jr", "state": "Complete", "offset": "IL_2a82"}
+  ],
+  "schema": {
+    "QuestDefinition": {
+      "kind": "class",
+      "fields": [
+        {
+          "type": "System.String",
+          "name": "id"
+        },
+        {
+          "type": "SmartExpression",
+          "name": "start_trigger"
+        },
+        {
+          "type": "SmartExpression",
+          "name": "success_trigger"
+        },
+        {
+          "type": "SmartExpression",
+          "name": "fail_trigger"
+        },
+        {
+          "type": "System.Collections.Generic.List`1<System.String>",
+          "name": "start_key"
+        },
+        {
+          "type": "GameRes",
+          "name": "rew_on_success_params"
+        },
+        {
+          "type": "GameRes",
+          "name": "rew_on_fail_params"
+        },
+        {
+          "type": "System.Boolean",
+          "name": "one_time_quest"
+        },
+        {
+          "type": "System.String",
+          "name": "start_script"
+        },
+        {
+          "type": "System.String",
+          "name": "success_script"
+        },
+        {
+          "type": "System.String",
+          "name": "fail_script"
+        },
+        {
+          "type": "System.Boolean",
+          "name": "quest_visible"
+        },
+        {
+          "type": "System.String",
+          "name": "arrow_wgo_custom_tag"
+        },
+        {
+          "type": "System.String",
+          "name": "arrow_wgo_obj_id"
+        },
+        {
+          "type": "System.Collections.Generic.List`1<SmartExpression>",
+          "name": "success_expressions"
+        },
+        {
+          "type": "System.Collections.Generic.List`1<SmartExpression>",
+          "name": "fail_expressions"
+        }
+      ]
+    },
+    "System.String": {
+      "kind": "string"
+    },
+    "SmartExpression": {
+      "kind": "class",
+      "fields": [
+        {
+          "type": "System.String",
+          "name": "_expression"
+        },
+        {
+          "type": "System.Boolean",
+          "name": "_simplified"
+        },
+        {
+          "type": "System.Single",
+          "name": "_simpified_float"
+        },
+        {
+          "type": "System.Single",
+          "name": "default_value"
+        }
+      ]
+    },
+    "System.Boolean": {
+      "kind": "bool"
+    },
+    "System.Single": {
+      "kind": "f4"
+    },
+    "System.Collections.Generic.List`1<System.String>": {
+      "kind": "array",
+      "element": "System.String"
+    },
+    "GameRes": {
+      "kind": "class",
+      "fields": [
+        {
+          "type": "System.Collections.Generic.List`1<System.String>",
+          "name": "_res_type"
+        },
+        {
+          "type": "System.Collections.Generic.List`1<System.Single>",
+          "name": "_res_v"
+        },
+        {
+          "type": "System.Single",
+          "name": "_hp"
+        },
+        {
+          "type": "System.Single",
+          "name": "_progress"
+        },
+        {
+          "type": "System.Single",
+          "name": "_money"
+        },
+        {
+          "type": "System.Single",
+          "name": "_durability"
+        }
+      ]
+    },
+    "System.Collections.Generic.List`1<System.Single>": {
+      "kind": "array",
+      "element": "System.Single"
+    },
+    "System.Collections.Generic.List`1<SmartExpression>": {
+      "kind": "array",
+      "element": "SmartExpression"
+    }
+  },
+  "objects": {
+    "rows_start": 64,
+    "end": 972944,
+    "count": 1318,
+    "schema": {
+      "ChancedStringValue": {"fields": [{"name": "_id", "type": "System.String"}, {"name": "_id2", "type": "System.String"}, {"name": "_expression", "type": "SmartExpression"}, {"name": "_chanced", "type": "System.Boolean"}], "kind": "class"},
+      "CraftDefinition/CraftSubType": {"element": "System.Int32", "kind": "enum"},
+      "CustomItemInsertion": {"fields": [{"name": "item_id", "type": "System.String"}, {"name": "insertion_type", "type": "CustomItemInsertion/InsertionType"}], "kind": "class"},
+      "CustomItemInsertion/InsertionType": {"element": "System.Int32", "kind": "enum"},
+      "GameRes": {"fields": [{"name": "_res_type", "type": "System.Collections.Generic.List`1<System.String>"}, {"name": "_res_v", "type": "System.Collections.Generic.List`1<System.Single>"}, {"name": "_hp", "type": "System.Single"}, {"name": "_progress", "type": "System.Single"}, {"name": "_money", "type": "System.Single"}, {"name": "_durability", "type": "System.Single"}], "kind": "class"},
+      "Item": {"fields": [{"name": "id", "type": "System.String"}, {"name": "value", "type": "System.Int32"}, {"name": "min_value", "type": "SmartExpression"}, {"name": "max_value", "type": "SmartExpression"}, {"name": "linked_id", "type": "System.Int32"}, {"name": "self_chance", "type": "SmartExpression"}, {"name": "common_chance", "type": "SmartExpression"}, {"name": "chance_group", "type": "System.Int32"}, {"name": "is_unique", "type": "System.Boolean"}, {"name": "multiquality_items", "type": "System.Collections.Generic.List`1<System.String>"}, {"name": "equipped_as", "type": "ItemDefinition/EquipmentType"}, {"name": "drop_zone_id", "type": "System.String"}, {"name": "worker_unique_id", "type": "System.Int64"}, {"name": "_params", "type": "GameRes"}, {"name": "_serialize_depth", "type": "System.Int32"}, {"name": "_serialized_data", "type": "System.String"}, {"name": "sub_name", "type": "System.String"}], "kind": "class"},
+      "ItemDefinition/EquipmentType": {"element": "System.Int32", "kind": "enum"},
+      "ItemDefinition/ItemType": {"element": "System.Int32", "kind": "enum"},
+      "ObjectDefinition": {"fields": [{"name": "id", "type": "System.String"}, {"name": "type", "type": "ObjectDefinition/ObjType"}, {"name": "res", "type": "GameRes"}, {"name": "drop_items", "type": "System.Collections.Generic.List`1<Item>"}, {"name": "hp", "type": "SmartExpression"}, {"name": "inventory_size", "type": "System.Int32"}, {"name": "drop_inventory_after_remove", "type": "System.Boolean"}, {"name": "global_craft_control_access", "type": "ObjectDefinition/GlobalControlAccess"}, {"name": "do_drop_after_dying_anim_finished", "type": "System.Boolean"}, {"name": "open_in_multiinventory", "type": "System.Boolean"}, {"name": "dynamic_mob", "type": "System.Boolean"}, {"name": "quality_type", "type": "ObjectDefinition/QualityType"}, {"name": "inventory_preset", "type": "System.String"}, {"name": "tool_actions", "type": "ToolActions"}, {"name": "after_hp_0", "type": "ChancedStringValue"}, {"name": "save_variation", "type": "System.Boolean"}, {"name": "interaction_type", "type": "ObjectDefinition/InteractionType"}, {"name": "can_insert_zombie", "type": "System.Boolean"}, {"name": "player_cant_work", "type": "System.Boolean"}, {"name": "pre_interaction_1", "type": "ObjectInteractionDefinition"}, {"name": "pre_interaction_2", "type": "ObjectInteractionDefinition"}, {"name": "interaction_1", "type": "ObjectInteractionDefinition"}, {"name": "interaction_2", "type": "ObjectInteractionDefinition"}, {"name": "script_after_hp_0", "type": "System.String"}, {"name": "craft_after_hp_0", "type": "System.String"}, {"name": "work", "type": "System.String"}, {"name": "attached_script", "type": "System.String"}, {"name": "need_unlock_work", "type": "System.Boolean"}, {"name": "_object_groups", "type": "System.Collections.Generic.List`1<System.String>"}, {"name": "_affected_object_groups", "type": "System.Collections.Generic.List`1<System.String>"}, {"name": "drop_point", "type": "ObjectDefinition/DropPoint"}, {"name": "has_craft", "type": "System.Boolean"}, {"name": "damage_factor", "type": "System.Single"}, {"name": "set_param_after_hp_0", "type": "GameRes"}, {"name": "add_param_after_hp_0", "type": "GameRes"}, {"name": "set_param_after_hp_0_end", "type": "GameRes"}, {"name": "add_player_param_after_hp_0", "type": "GameRes"}, {"name": "add_player_param_after_hp_0_k", "type": "SmartExpression"}, {"name": "zone_id", "type": "System.String"}, {"name": "totem_params", "type": "GameRes"}, {"name": "totem_radius", "type": "System.Single"}, {"name": "quality", "type": "SmartExpression"}, {"name": "quality_multiplier", "type": "System.Single"}, {"name": "overrode_quality_icon", "type": "System.String"}, {"name": "has_overrode_quality_icon", "type": "System.Boolean"}, {"name": "ignore_counting_at_zone", "type": "System.Boolean"}, {"name": "can_insert_items", "type": "System.Collections.Generic.List`1<System.String>"}, {"name": "custom_insertions", "type": "System.Collections.Generic.List`1<CustomItemInsertion>"}, {"name": "can_insert_items_limit", "type": "System.Int32"}, {"name": "durability_modificator", "type": "System.Single"}, {"name": "res_product_types", "type": "System.Collections.Generic.List`1<System.String>"}, {"name": "craft_preset", "type": "System.String"}, {"name": "voice_id", "type": "SmartSpeechEngine/VoiceID"}, {"name": "ovr_music", "type": "System.String"}, {"name": "custom_interaction_icon", "type": "System.String"}, {"name": "work_sfx", "type": "System.String"}, {"name": "work_end_sfx", "type": "System.String"}, {"name": "mass", "type": "System.Single"}, {"name": "drag", "type": "System.Single"}, {"name": "armor", "type": "System.Single"}, {"name": "npc_in_list", "type": "System.Boolean"}, {"name": "check_only_interactions", "type": "System.Boolean"}, {"name": "npc_alias", "type": "System.String"}, {"name": "custom_head_spr", "type": "System.String"}, {"name": "filter_craft_subtype", "type": "CraftDefinition/CraftSubType"}, {"name": "custom_icon", "type": "System.String"}, {"name": "additional_header_items", "type": "System.Collections.Generic.List`1<System.String>"}, {"name": "can_belong_to_zone", "type": "System.Boolean"}, {"name": "interactive_in_tutorial", "type": "System.Boolean"}, {"name": "hint_pos", "type": "ObjectDefinition/HintPos"}, {"name": "day_icon", "type": "System.String"}, {"name": "sort_n", "type": "System.Int32"}, {"name": "drop_sound", "type": "System.String"}, {"name": "dont_restore_last_craft", "type": "System.Boolean"}, {"name": "additional_worldzone_inventories", "type": "System.Collections.Generic.List`1<System.String>"}, {"name": "multi_inventory_priority", "type": "System.Int32"}, {"name": "always_active", "type": "System.Boolean"}, {"name": "craft_start_sound", "type": "System.String"}, {"name": "anim_on_craft_start", "type": "System.String"}, {"name": "anim_on_craft_finish", "type": "System.String"}], "kind": "class"},
+      "ObjectDefinition/DropPoint": {"element": "System.Int32", "kind": "enum"},
+      "ObjectDefinition/GlobalControlAccess": {"element": "System.Int32", "kind": "enum"},
+      "ObjectDefinition/HintPos": {"element": "System.Int32", "kind": "enum"},
+      "ObjectDefinition/InteractionType": {"element": "System.Int32", "kind": "enum"},
+      "ObjectDefinition/ObjType": {"element": "System.Int32", "kind": "enum"},
+      "ObjectDefinition/QualityType": {"element": "System.Int32", "kind": "enum"},
+      "ObjectInteractionDefinition": {"fields": [{"name": "script", "type": "System.String"}, {"name": "condition", "type": "SmartExpression"}, {"name": "hint", "type": "System.String"}], "kind": "class"},
+      "SmartExpression": {"fields": [{"name": "_expression", "type": "System.String"}, {"name": "_simplified", "type": "System.Boolean"}, {"name": "_simpified_float", "type": "System.Single"}, {"name": "default_value", "type": "System.Single"}], "kind": "class"},
+      "SmartSpeechEngine/VoiceID": {"element": "System.Int32", "kind": "enum"},
+      "System.Boolean": {"kind": "bool"},
+      "System.Collections.Generic.List`1<CustomItemInsertion>": {"element": "CustomItemInsertion", "kind": "array"},
+      "System.Collections.Generic.List`1<Item>": {"element": "Item", "kind": "array"},
+      "System.Collections.Generic.List`1<ItemDefinition/ItemType>": {"element": "ItemDefinition/ItemType", "kind": "array"},
+      "System.Collections.Generic.List`1<System.Single>": {"element": "System.Single", "kind": "array"},
+      "System.Collections.Generic.List`1<System.String>": {"element": "System.String", "kind": "array"},
+      "System.Int32": {"kind": "i4"},
+      "System.Int64": {"kind": "i8"},
+      "System.Single": {"kind": "f4"},
+      "System.String": {"kind": "string"},
+      "ToolActions": {"fields": [{"name": "action_tools", "type": "System.Collections.Generic.List`1<ItemDefinition/ItemType>"}, {"name": "action_k", "type": "System.Collections.Generic.List`1<System.Single>"}], "kind": "class"}
+    }
+  }
+}

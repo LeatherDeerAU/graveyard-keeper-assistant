@@ -1,0 +1,293 @@
+<Project>
+  <ItemGroup>
+    <CoreSource Include="src/Features/Goals/ResourceGoal.cs" />
+    <CoreSource Include="src/Features/Goals/MaterialBudget.cs" />
+    <CoreSource Include="src/Features/Goals/BudgetReplay.cs" />
+    <CoreSource Include="src/Persistence/GoalSession.cs" />
+    <CoreSource Include="src/Localization/GoalText.cs" />
+    <CoreSource Include="src/Core/CatalogModels.cs" />
+    <CoreSource Include="src/Core/ItemQualities.cs" />
+    <CoreSource Include="src/Core/GameSnapshot.cs" />
+    <CoreSource Include="src/Core/SnapshotInventory.cs" />
+    <CoreSource Include="src/Core/ExportCopy.cs" />
+    <CoreSource Include="src/Features/Recipes/RecipeIndex.cs" />
+    <CoreSource Include="src/Features/Recipes/RecipeGathering.cs" />
+    <CoreSource Include="src/Features/Recipes/ConstructionSites.cs" />
+    <CoreSource Include="src/Features/Recipes/RecipeApplications.cs" />
+    <CoreSource Include="src/Features/Recipes/RecipeChain.cs" />
+    <CoreSource Include="src/Features/Recipes/StationGuide.cs" />
+    <CoreSource Include="src/Core/KeeperRules.cs" />
+    <CoreSource Include="src/Core/KeeperText.cs" />
+    <CoreSource Include="src/Core/KeeperMoney.cs" />
+    <CoreSource Include="src/Compatibility/KeeperPlanner.cs" />
+    <CoreSource Include="src/Compatibility/KeeperLegacyPlanning.cs" />
+    <CoreSource Include="src/Persistence/KeeperPlanState.cs" />
+    <CoreSource Include="src/Persistence/KeeperPersistence.cs" />
+    <CoreSource Include="src/Persistence/AssistantSession.cs" />
+    <CoreSource Include="src/Persistence/PanelAccess.cs" />
+    <CoreSource Include="src/Features/Quests/KeeperQuestProgress.cs" />
+    <CoreSource Include="src/Features/Quests/QuestGuideService.cs" />
+    <CoreSource Include="src/Features/Quests/QuestKnowledge.cs" />
+    <CoreSource Include="src/Features/Quests/GuideKnowledge.cs" />
+    <CoreSource Include="src/UI/NotebookCursor.cs" />
+    <CoreSource Include="src/Features/Quests/QuestHelpService.cs" />
+    <CoreSource Include="src/Features/Quests/PortalQuestRoute.cs" />
+    <CoreSource Include="src/Features/Quests/QuestDialogueJournal.cs" />
+    <CoreSource Include="src/Features/Quests/MerchantCurseDialogue.cs" />
+    <CoreSource Include="src/Features/Quests/DialogueKnowledge.cs" />
+    <CoreSource Include="src/Features/Quests/DialogueReadingState.cs" />
+    <CoreSource Include="src/Features/Quests/GerryDialogueData.cs" />
+    <CoreSource Include="src/Features/Quests/RoseDialogueData.cs" />
+    <CoreSource Include="src/Features/Quests/VampireDialogueData.cs" />
+    <CoreSource Include="src/Features/Quests/QuestScenarioData.cs" />
+    <CoreSource Include="src/Localization/DialogueText.cs" />
+    <CoreSource Include="src/Features/Now/CalendarKnowledge.cs" />
+    <CoreSource Include="src/Features/Now/NpcAvailability.cs" />
+    <CoreSource Include="src/Features/Recipes/ItemAvailability.cs" />
+    <CoreSource Include="src/Features/Recipes/ItemKnowledge.cs" />
+    <CoreSource Include="src/Features/Recipes/ItemSales.cs" />
+    <CoreSource Include="src/Localization/LanguagePacks.cs" />
+    <CoreSource Include="src/Localization/ModText.cs" />
+    <CoreSource Include="src/Localization/KnowledgeText.cs" />
+    <CoreSource Include="src/Localization/InterfaceText.cs" />
+    <CoreSource Include="src/Localization/SalesText.cs" />
+    <CoreSource Include="src/Localization/MoneyText.cs" />
+    <CoreSource Include="src/Localization/GuideText.cs" />
+    <CoreSource Include="src/Features/Recipes/KeeperRecipes.cs" />
+    <CoreSource Include="src/UI/KeeperDisplay.cs" />
+    <CoreSource Include="src/UI/OverlayPointerCapture.cs" />
+    <RuntimeSource Include="src/Features/Goals/GoalsPanel.cs" />
+    <RuntimeSource Include="src/UI/GoalHud.cs" />
+    <RuntimeSource Include="src/Game/NativeQuestHud.cs" />
+    <RuntimeSource Include="src/Game/InteractionHintBounds.cs" />
+    <RuntimeSource Include="src/UI/GoalWorldMarkers.cs" />
+    <RuntimeSource Include="src/Runtime/KeeperAssistant.cs" />
+    <RuntimeSource Include="src/Runtime/AssistantRuntime.cs" />
+    <RuntimeSource Include="src/Runtime/SnapshotExporter.cs" />
+    <RuntimeSource Include="src/Game/GameSnapshotReader.cs" />
+    <RuntimeSource Include="src/Game/CarriedInventoryReader.cs" />
+    <RuntimeSource Include="src/Game/CraftOutputObserver.cs" />
+    <RuntimeSource Include="src/Game/VendorQuoteReader.cs" />
+    <RuntimeSource Include="src/Game/SaleRouteReader.cs" />
+    <RuntimeSource Include="src/Game/RecipeCatalogReader.cs" />
+    <RuntimeSource Include="src/Game/WorldInventoryReader.cs" />
+    <RuntimeSource Include="src/Game/ItemLabels.cs" />
+    <RuntimeSource Include="src/Game/ItemIcons.cs" />
+    <RuntimeSource Include="src/Game/OverlayInputGuard.cs" />
+    <RuntimeSource Include="src/Game/KeeperHotkeys.cs" />
+    <RuntimeSource Include="src/Game/StorageTitleEditor.cs" />
+    <RuntimeSource Include="src/Game/NativeItemShortcut.cs" />
+    <RuntimeSource Include="src/Game/StorageItemHighlight.cs" />
+    <RuntimeSource Include="src/Game/StorageMarkerPickup.cs" />
+    <RuntimeSource Include="src/Features/World/WorldObjectInspector.cs" />
+    <RuntimeSource Include="src/Game/WorldObjectRegistry.cs" />
+    <RuntimeSource Include="src/Game/WorldObjectHitTest.cs" />
+    <RuntimeSource Include="src/Game/NpcNavigation.cs" />
+    <RuntimeSource Include="src/Game/NpcLocations.cs" />
+    <RuntimeSource Include="src/Game/NpcPresence.cs" />
+    <RuntimeSource Include="src/UI/NpcNavigationOverlay.cs" />
+    <RuntimeSource Include="src/UI/MapStatusLayout.cs" />
+    <RuntimeSource Include="src/Game/WorldSpriteOutline.cs" />
+    <RuntimeSource Include="src/UI/OverlayContext.cs" />
+    <RuntimeSource Include="src/UI/OverlayPresentation.cs" />
+    <RuntimeSource Include="src/UI/OverlayPanel.cs" />
+    <RuntimeSource Include="src/UI/OverlayTheme.cs" />
+    <RuntimeSource Include="src/UI/NotebookPalette.cs" />
+    <RuntimeSource Include="src/UI/NotebookTheme.cs" />
+    <RuntimeSource Include="src/UI/NotebookShellTheme.cs" />
+    <RuntimeSource Include="src/UI/ShortcutHints.cs" />
+    <RuntimeSource Include="src/UI/NotebookLayout.cs" />
+    <RuntimeSource Include="src/UI/NotebookMoney.cs" />
+    <RuntimeSource Include="src/UI/NotebookQuantitySlider.cs" />
+    <RuntimeSource Include="src/UI/OverlayWindow.Navigation.cs" />
+    <RuntimeSource Include="src/UI/NotebookPopup.cs" />
+    <RuntimeSource Include="src/UI/QuestJournalTheme.cs" />
+    <RuntimeSource Include="src/UI/NativeQuestReturn.cs" />
+    <RuntimeSource Include="src/UI/QuestCharacterNavigation.cs" />
+    <RuntimeSource Include="src/UI/NowGameTheme.cs" />
+    <RuntimeSource Include="src/UI/ItemBrowserTheme.cs" />
+    <RuntimeSource Include="src/UI/StorageMarkerTheme.cs" />
+    <RuntimeSource Include="src/UI/StorageWorldMarker.cs" />
+    <RuntimeSource Include="src/UI/WorldObjectLabelRenderer.cs" />
+    <RuntimeSource Include="src/UI/WorldPlaqueLayout.cs" />
+    <RuntimeSource Include="src/UI/RecipeTheme.cs" />
+    <RuntimeSource Include="src/UI/OverlayWindow.cs" />
+    <RuntimeSource Include="src/UI/NpcFinderCard.cs" />
+    <RuntimeSource Include="src/Features/Now/NowPanel.cs" />
+    <RuntimeSource Include="src/Features/Quests/QuestPanel.cs" />
+    <RuntimeSource Include="src/Features/Recipes/RecipesPanel.cs" />
+    <RuntimeSource Include="src/Features/Recipes/RecipesPanel.Catalog.cs" />
+    <RuntimeSource Include="src/Features/Recipes/RecipesPanel.GoalPreview.cs" />
+    <RuntimeSource Include="src/Features/Recipes/RecipesPanel.Gathering.cs" />
+    <RuntimeSource Include="src/Features/Recipes/RecipesPanel.Construction.cs" />
+    <RuntimeSource Include="src/Features/Recipes/ItemSalesPanel.cs" />
+    <RuntimeSource Include="src/Features/Inventory/InventoryPanel.cs" />
+    <HostSource Include="src/Host/KeeperLoader.cs" />
+    <HostSource Include="src/Host/KeeperDiagnostics.cs" />
+    <HostSource Include="src/Host/DiagnosticFiles.cs" />
+    <HostSource Include="src/Host/RuntimeArtifact.cs" />
+    <HostSource Include="src/Host/StartupDiagnostics.cs" />
+    <!-- Opt-in development sources, excluded from normal runtime builds. -->
+    <UiReviewSource Include="tools/ui-review/DesignReviewState.cs" />
+    <UiReviewSource Include="tools/ui-review/OverlayDesignComparison.cs" />
+    <UiReviewSource Include="tools/ui-review/NowPanelBaseline.cs" />
+    <UiReviewSource Include="tools/ui-review/NowPanelCandidate.cs" />
+    <UiReviewSource Include="tools/ui-review/NowCandidateTheme.cs" />
+    <UiReviewSource Include="tools/ui-review/RecipesPanelBaseline.cs" />
+    <UiReviewSource Include="tools/ui-review/InventoryPanelCandidate.cs" />
+    <KeeperTest Include="LanguagePackTests">
+      <EntryPoint>LanguagePackTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="OptimizationTests">
+      <ExtraSource>src/Runtime/SnapshotExporter.cs</ExtraSource>
+      <EntryPoint>OptimizationTests</EntryPoint>
+      <UsesCatalog>true</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="ItemLabelsTests">
+      <ExtraSource>src/Game/ItemLabels.cs</ExtraSource>
+      <EntryPoint>ItemLabelsTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="ItemSalesTests">
+      <ExtraSource>src/Game/VendorQuoteReader.cs;src/Game/SaleRouteReader.cs;src/Game/NpcLocations.cs</ExtraSource>
+      <EntryPoint>ItemSalesTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="NpcNavigationTests">
+      <ExtraSource>src/Game/NpcNavigation.cs;src/Game/NpcLocations.cs;src/Game/NpcPresence.cs</ExtraSource>
+      <EntryPoint>NpcNavigationTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="CarriedInventoryTests">
+      <ExtraSource>src/Game/CarriedInventoryReader.cs</ExtraSource>
+      <EntryPoint>CarriedInventoryTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="BudgetReplayTests">
+      <EntryPoint>BudgetReplayTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="ResourceGoalTests">
+      <ExtraSource />
+      <EntryPoint>ResourceGoalTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="PlannerTests">
+      <ExtraSource />
+      <EntryPoint>PlannerTests</EntryPoint>
+      <UsesCatalog>true</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="LegacyPlanningTests">
+      <ExtraSource />
+      <EntryPoint>LegacyPlanningTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="StateTests">
+      <ExtraSource />
+      <EntryPoint>StateTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="GuideTests">
+      <ExtraSource />
+      <EntryPoint>GuideTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="QuestHelpTests">
+      <ExtraSource />
+      <EntryPoint>QuestHelpTests</EntryPoint>
+      <UsesCatalog>true</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="QuestCatalogTests">
+      <ExtraSource />
+      <EntryPoint>QuestCatalogTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="SessionTests">
+      <ExtraSource />
+      <EntryPoint>SessionTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="DisplayTests">
+      <ExtraSource />
+      <EntryPoint>DisplayTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="RecipeTests">
+      <ExtraSource />
+      <EntryPoint>RecipeTests</EntryPoint>
+      <UsesCatalog>true</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="OverlayInputTests">
+      <ExtraSource>src/Game/OverlayInputGuard.cs</ExtraSource>
+      <EntryPoint>OverlayInputTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="QuantitySliderTests">
+      <ExtraSource>src/UI/NotebookQuantitySlider.cs</ExtraSource>
+      <EntryPoint>QuantitySliderTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="PopupTests">
+      <ExtraSource>src/UI/NotebookPopup.cs</ExtraSource>
+      <EntryPoint>PopupTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="QuestDesignReviewTests">
+      <ExtraSource>tools/ui-review/DesignReviewState.cs</ExtraSource>
+      <EntryPoint>QuestDesignReviewTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="DiagnosticsTests">
+      <ExtraSource>src/Host/KeeperDiagnostics.cs;src/Host/DiagnosticFiles.cs</ExtraSource>
+      <EntryPoint>DiagnosticsTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="LoaderLifecycleTests">
+      <ExtraSource>src/Host/KeeperLoader.cs;src/Host/KeeperDiagnostics.cs;src/Host/DiagnosticFiles.cs</ExtraSource>
+      <EntryPoint>LoaderLifecycleTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="RuntimeLifecycleTests">
+      <ExtraSource>src/Runtime/AssistantRuntime.cs;src/Runtime/KeeperAssistant.cs;src/Game/KeeperHotkeys.cs</ExtraSource>
+      <EntryPoint>RuntimeLifecycleTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="StorageTitleEditorTests">
+      <ExtraSource>src/Game/StorageTitleEditor.cs</ExtraSource>
+      <EntryPoint>StorageTitleEditorTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="WorldObjectHitTestTests">
+      <ExtraSource>src/Game/WorldObjectHitTest.cs</ExtraSource>
+      <EntryPoint>WorldObjectHitTestTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="WorldObjectLabelTests">
+      <ExtraSource>src/UI/WorldObjectLabelRenderer.cs;src/UI/WorldPlaqueLayout.cs;src/Game/NativeQuestHud.cs;src/Game/InteractionHintBounds.cs;src/UI/MapStatusLayout.cs</ExtraSource>
+      <EntryPoint>WorldObjectLabelTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="WorldObjectRegistryTests">
+      <ExtraSource>src/Game/WorldObjectRegistry.cs</ExtraSource>
+      <EntryPoint>WorldObjectRegistryTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="WorldObjectInspectorTests">
+      <ExtraSource>src/Features/World/WorldObjectInspector.cs;src/Game/KeeperHotkeys.cs</ExtraSource>
+      <EntryPoint>WorldObjectInspectorTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="StorageWorldMarkerTests">
+      <ExtraSource>src/UI/StorageWorldMarker.cs;src/UI/WorldPlaqueLayout.cs</ExtraSource>
+      <EntryPoint>StorageWorldMarkerTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="ContractTests">
+      <ExtraSource>src/Host/RuntimeArtifact.cs</ExtraSource>
+      <EntryPoint>ContractTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+      <NeedsRuntime>true</NeedsRuntime>
+    </KeeperTest>
+  </ItemGroup>
+</Project>

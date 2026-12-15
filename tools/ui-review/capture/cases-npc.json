@@ -1,0 +1,12 @@
+[
+  {"id":"farmer-ru","screen":"npc-search","title":"Farmer before leaving home","language":"ru","percent":176,"query":"Фермер"},
+  {"id":"carrot-ru","screen":"recipe-sales","title":"Selling carrots to the Farmer","language":"ru","percent":150,"item":"carrot_crop"},
+  {"id":"farm-map-ru","screen":"native-map","title":"Farmer’s house on the map","language":"ru","percent":176,"npc":"npc_farmer","hideWindow":true},
+  {"id":"road-ru","screen":"calendar","title":"Astrologer on the way","language":"ru","percent":176,"weekday":0,"phase":"night"},
+  {"id":"farmer-en","screen":"npc-search","title":"Farmer before leaving home","language":"en","percent":176,"query":"Farmer"},
+  {"id":"carrot-en","screen":"recipe-sales","title":"Selling carrots to the Farmer","language":"en","percent":150,"item":"carrot_crop"},
+  {"id":"farm-map-en","screen":"native-map","title":"Farmer’s house on the map","language":"en","percent":176,"npc":"npc_farmer","hideWindow":true},
+  {"id":"adam-night-en","screen":"npc-search","title":"Pottery at night","language":"en","percent":176,"query":"Adam","weekday":0,"phase":"night"},
+  {"id":"road-en","screen":"calendar","title":"Astrologer on the way","language":"en","percent":176,"weekday":0,"phase":"night"},
+  {"id":"bishop-day-en","screen":"calendar","title":"Bishop during the day","language":"en","percent":150,"weekday":1,"phase":"day"}
+]

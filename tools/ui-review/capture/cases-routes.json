@@ -1,0 +1,11 @@
+[
+  {"id":"yard-box","screen":"recipe-craft","language":"ru","percent":150,"title":"Yard trunk blueprint","item":"build:mf_box_stuff_place","buildZone":"mf_wood"},
+  {"id":"garden-box","screen":"recipe-craft","language":"ru","percent":150,"title":"Garden trunk blueprint","item":"build:mf_box_stuff_place","buildZone":"garden"},
+  {"id":"carrot","screen":"goal-page","language":"ru","percent":150,"title":"20 of 100 carrot cutlets","item":"meal:cutlet_carrot","quantity":100,"fixture":{"crafted":20}},
+  {"id":"batch-hud","screen":"goal-hud","language":"ru","percent":150,"title":"Remaining batch on the HUD","item":"meal:cutlet_carrot","quantity":100,"fixture":{"crafted":20},"location":"yard"},
+  {"id":"batch-page","screen":"calendar","language":"ru","percent":150,"title":"Batch counter","pinGoal":true,"showHud":true,"item":"meal:cutlet_carrot","quantity":100,"fixture":{"crafted":20},"location":"yard"},
+  {"id":"merchant-card","screen":"quest-card","language":"ru","percent":150,"title":"Merchant quest step with Clotho","questId":"merchant_curse","expandFinder":true},
+  {"id":"gerry","screen":"quest-card","language":"ru","percent":150,"title":"Gerry’s key","questId":"dlc_souls_s1"},
+  {"id":"kitchen","screen":"recipe-craft","language":"ru","percent":150,"title":"Cooking table marker","location":"home","item":"berry_juice","hideWindow":true,"markStation":true},
+  {"id":"apiary-box","screen":"native-chest","language":"ru","percent":150,"title":"Honey in the home chest","item":"honey","location":"home-chest","hideWindow":true,"fixture":{"storageNames":[{"contains":"honey","name":"Пасека"}]}}
+]

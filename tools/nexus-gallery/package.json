@@ -1,0 +1,8 @@
+{
+  "name": "keeper-assistant-nexus-gallery",
+  "private": true,
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.100",
+    "sharp": "0.35.6"
+  }
+}

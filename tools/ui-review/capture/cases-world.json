@@ -1,0 +1,30 @@
+[
+  {
+    "id": "adam-night",
+    "screen": "npc-search",
+    "query": "Адам",
+    "weekday": 0,
+    "phase": "night",
+    "language": "ru",
+    "percent": 176
+  },
+  {
+    "id": "bishop-day",
+    "screen": "calendar",
+    "weekday": 1,
+    "phase": "day",
+    "language": "ru",
+    "percent": 150
+  },
+  {
+    "id": "yard-f7",
+    "weekday": 1,
+    "phase": "day",
+    "screen": "world-f7",
+    "location": "yard",
+    "worldLabels": true,
+    "hideWindow": true,
+    "language": "ru",
+    "percent": 150
+  }
+]

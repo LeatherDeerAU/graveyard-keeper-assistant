@@ -1,0 +1,734 @@
+{
+  "version": "0.5.0",
+  "summary": {
+    "ru": "Узнай, в каком сундуке лежит нужная вещь, кому её продать и хватит ли материалов на все цели. После перерыва загляни в журнал и вспомни, что обещал.",
+    "en": "Find the chest that holds your missing item, see who buys it and check supplies for all your goals. Coming back after a break? Reread a conversation to pick up an old quest."
+  },
+  "slides": [
+    {
+      "id": "cover",
+      "file": "00.jpeg",
+      "layout": "cover",
+      "scene": null,
+      "frames": [],
+      "ru": {
+        "section": "Мод для Graveyard Keeper",
+        "title": "Блокнот\nхранителя",
+        "body": "Находи вещи в сундуках.\nПланируй крафт.\nВозвращайся к заданиям."
+      },
+      "en": {
+        "section": "A Graveyard Keeper mod",
+        "title": "Keeper\nAssistant",
+        "body": "Find your stored items.\nPlan your crafting.\nPick up old quests."
+      }
+    },
+    {
+      "id": "honey",
+      "file": "gallery/01-honey.jpg",
+      "layout": "feature",
+      "scene": [
+        "honey-marker",
+        832,
+        459,
+        495,
+        440
+      ],
+      "frames": [
+        [
+          "honey",
+          20,
+          156,
+          1040,
+          488
+        ]
+      ],
+      "ru": {
+        "section": "Запасы   /   F8",
+        "title": "Найди нужный предмет\nв своих сундуках",
+        "body": "Из 163 банок мёда 155 дома, ещё 8 в лаборатории.\nОдним кликом отметь нужный сундук в игре."
+      },
+      "en": {
+        "section": "Stock   /   F8",
+        "title": "Search all your chests\nat once",
+        "body": "You have 163 jars of honey. 155 are at home, 8 in the lab.\nClick Mark to find the right chest."
+      }
+    },
+    {
+      "id": "apiary",
+      "file": "gallery/02-apiary.jpg",
+      "layout": "feature",
+      "scene": [
+        "apiary-marker",
+        832,
+        459,
+        495,
+        440
+      ],
+      "frames": [
+        [
+          "apiary-open",
+          1298,
+          407,
+          478,
+          153
+        ],
+        [
+          "apiary",
+          23,
+          150,
+          1065,
+          254
+        ]
+      ],
+      "ru": {
+        "section": "Запасы   /   По хранилищам",
+        "title": "Дай сундукам\nпонятные имена",
+        "body": "Нажми на перо и назови сундук с мёдом «Пасека».\nВ следующий раз найди его по имени в «Запасах»."
+      },
+      "en": {
+        "section": "Stock   /   By storage",
+        "title": "Give your chests\nnames you’ll remember",
+        "body": "Click the quill to name your honey chest “Apiary”.\nNext time, search for “Apiary” in Stock."
+      }
+    },
+    {
+      "id": "wine",
+      "file": "gallery/03-wine.jpg",
+      "layout": "pair",
+      "scene": [
+        "adam-route",
+        1402,
+        112,
+        1112,
+        626
+      ],
+      "frames": [
+        [
+          "rd-pack-tip",
+          212,
+          326,
+          812,
+          305,
+          "screen"
+        ],
+        [
+          "rd-pack-sale",
+          18,
+          208,
+          1074,
+          390
+        ]
+      ],
+      "ru": {
+        "section": "Торговля   /   F6",
+        "title": "Найди покупателя прямо из рюкзака",
+        "body": "Наведи курсор на красное вино и нажми F6. Увидишь, кто купит бутылку и сколько заплатит.",
+        "labels": [
+          "Выбери бутылку",
+          "Проверь цену у Хорадрика"
+        ]
+      },
+      "en": {
+        "section": "Trading   /   F6",
+        "title": "Find buyers right from your backpack",
+        "body": "Hover over red wine and press F6 to see who buys that quality and how much they’ll pay.",
+        "labels": [
+          "Point to the bottle",
+          "Check Horadric’s offer"
+        ]
+      },
+      "leftWidth": 785
+    },
+    {
+      "id": "prices",
+      "file": "gallery/04-prices.jpg",
+      "layout": "wide",
+      "scene": [
+        "hill",
+        385,
+        180,
+        1920,
+        1080
+      ],
+      "frames": [
+        [
+          "firewood",
+          20,
+          266,
+          1045,
+          342
+        ]
+      ],
+      "ru": {
+        "section": "Торговля   /   Сравнение цен",
+        "title": "Узнай, кто заплатит больше",
+        "body": "Сравни цены на дрова, даже если они закончились. У мельника 5 медяков за штуку, у Хорадрика 4."
+      },
+      "en": {
+        "section": "Trading   /   Compare prices",
+        "title": "See who pays more",
+        "body": "Out of firewood? You can still compare prices. The guide lists 5 copper at the mill and 4 at the tavern."
+      }
+    },
+    {
+      "id": "chain",
+      "file": "gallery/05-chain.jpg",
+      "layout": "single",
+      "scene": [
+        "hero",
+        415,
+        255,
+        1776,
+        999
+      ],
+      "frames": [
+        [
+          "ink-chain",
+          22,
+          264,
+          1041,
+          594
+        ]
+      ],
+      "ru": {
+        "section": "Крафт   /   Цепочка",
+        "title": "Разбери рецепт\nдо сырья",
+        "body": "В рецепте чернил раскрой строку «Чёрная краска». Увидишь, что для неё нужен порошок графита."
+      },
+      "en": {
+        "section": "Crafting   /   Recipe chain",
+        "title": "Trace recipes\nback to raw\nmaterials",
+        "body": "Ink takes a flask, water and black paint. Expand black paint to see where graphite powder comes in."
+      }
+    },
+    {
+      "id": "ink",
+      "file": "gallery/06-ink.jpg",
+      "layout": "pair",
+      "scene": [
+        "hero",
+        415,
+        255,
+        1776,
+        999
+      ],
+      "frames": [
+        [
+          "draft",
+          18,
+          272,
+          1074,
+          532
+        ],
+        [
+          "goal-hud",
+          1785,
+          93,
+          775,
+          596,
+          "screen"
+        ]
+      ],
+      "ru": {
+        "section": "Крафт   /   Размер партии",
+        "title": "Рассчитай материалы на всю партию",
+        "body": "За раз получается 5 флаконов чернил. Введи 10, и блокнот удвоит количество каждого ингредиента.",
+        "labels": [
+          "Материалы на 10 флаконов",
+          "Закреплённая цель в игре"
+        ]
+      },
+      "en": {
+        "section": "Crafting   /   Batch size",
+        "title": "Plan materials for a whole batch",
+        "body": "One craft makes five bottles of ink. Enter 10 to see the ingredients for both crafts.",
+        "labels": [
+          "Ingredients for ten bottles",
+          "Your checklist in the workyard"
+        ]
+      },
+      "leftWidth": 1022
+    },
+    {
+      "id": "budget",
+      "file": "gallery/07-budget.jpg",
+      "layout": "stack",
+      "scene": [
+        "hero",
+        415,
+        255,
+        1776,
+        999
+      ],
+      "frames": [
+        [
+          "rd-budget-closed",
+          19,
+          575,
+          1042,
+          263
+        ],
+        [
+          "rd-budget",
+          19,
+          506,
+          1042,
+          213
+        ]
+      ],
+      "ru": {
+        "section": "Крафт   /   Общая смета",
+        "title": "Проверь запасы\nдля всех целей",
+        "body": "На ограды и кресты нужно 14 брусьев. В запасе 10. Осталось сделать 4, а гвоздей уже хватает.",
+        "labels": [
+          "Две цели",
+          "Один список материалов"
+        ]
+      },
+      "en": {
+        "section": "Crafting   /   Goals",
+        "title": "Check supplies\nfor all your goals",
+        "body": "The fences and crosses take 14 planks in total. You have 10, so make 4 more. You already have enough nails.",
+        "labels": [
+          "Two goals",
+          "One list of materials"
+        ]
+      }
+    },
+    {
+      "id": "juice",
+      "file": "gallery/08-juice.jpg",
+      "layout": "wide",
+      "scene": [
+        "hero",
+        415,
+        255,
+        1776,
+        999
+      ],
+      "frames": [
+        [
+          "berry",
+          19,
+          267,
+          1072,
+          431
+        ]
+      ],
+      "ru": {
+        "section": "Крафт   /   У станка",
+        "title": "Бери со склада только то, чего не хватает",
+        "body": "Ягоды для сока уже есть на кухне. Нажми «Метка», чтобы найти ящик с тремя яблоками во дворе."
+      },
+      "en": {
+        "section": "Crafting   /   At the station",
+        "title": "Fetch only what the station needs",
+        "body": "The cooking table can reach the berries. Click Mark to find the three apples you need in the workyard."
+      }
+    },
+    {
+      "id": "methods",
+      "file": "gallery/09-methods.jpg",
+      "layout": "single",
+      "scene": [
+        "adam-route",
+        1402,
+        112,
+        1112,
+        626
+      ],
+      "frames": [
+        [
+          "health-methods",
+          21,
+          266,
+          1050,
+          560
+        ]
+      ],
+      "ru": {
+        "section": "Крафт   /   Способы",
+        "title": "Найди другой\nспособ крафта",
+        "body": "Капуста кончилась? Возьми морковь. На ручной мешалке получишь 4 порции раствора здоровья вместо 3."
+      },
+      "en": {
+        "section": "Crafting   /   Methods",
+        "title": "Find another\nway to craft",
+        "body": "Out of cabbage? Use a carrot at the hand mixer. You’ll get four health solutions instead of three."
+      }
+    },
+    {
+      "id": "yard",
+      "file": "gallery/10-yard.jpg",
+      "layout": "world",
+      "scene": [
+        "world-f7",
+        180,
+        285,
+        2256,
+        940
+      ],
+      "frames": [],
+      "ru": {
+        "section": "В мире   /   Рабочий двор",
+        "title": "Найди нужный станок с первого взгляда",
+        "body": "Нажми F7 во дворе. Над столярным верстаком, печами и ящиками появятся названия."
+      },
+      "en": {
+        "section": "In the world   /   Workyard",
+        "title": "Spot the right workstation at a glance",
+        "body": "Press F7 in the workyard to label the carpenter’s workbench, furnaces and chests."
+      }
+    },
+    {
+      "id": "lentils",
+      "file": "gallery/11-lentils.jpg",
+      "layout": "field",
+      "scene": [
+        "crop",
+        756,
+        475,
+        738,
+        415
+      ],
+      "frames": [],
+      "ru": {
+        "section": "В мире   /   Огород",
+        "title": "Проверь, созрел\nли урожай",
+        "body": "Наведи курсор на грядку. Чечевица выросла на 84%. Когда созреет, появится «Можно собрать»."
+      },
+      "en": {
+        "section": "In the world   /   Garden",
+        "title": "See when crops\nare ready",
+        "body": "Hover over the lentils. They’re 84% grown. When they’re ready, the tooltip tells you it’s time to harvest."
+      }
+    },
+    {
+      "id": "tent",
+      "file": "gallery/12-tent.jpg",
+      "layout": "hud",
+      "scene": [
+        "hud-tent",
+        904,
+        64,
+        1656,
+        932,
+        "screen"
+      ],
+      "frames": [],
+      "ru": {
+        "section": "Задания   /   На экране",
+        "title": "Держи задание на виду",
+        "body": "Закрепи просьбу Инквизитора и сверни блокнот. По пути на гору сверяйся со списком верёвок, бруса и гвоздей."
+      },
+      "en": {
+        "section": "Quests   /   On screen",
+        "title": "Keep your quest in sight",
+        "body": "Pin the Inquisitor’s request and close the notebook. Track rope, planks and nails on your way to Witch Hill."
+      }
+    },
+    {
+      "id": "adam",
+      "file": "gallery/13-adam.jpg",
+      "layout": "pair",
+      "scene": [
+        "adam-route",
+        402,
+        149,
+        1912,
+        1076
+      ],
+      "frames": [
+        [
+          "adam-map",
+          905,
+          530,
+          731,
+          340
+        ],
+        [
+          "adam-route",
+          1132,
+          497,
+          862,
+          399
+        ]
+      ],
+      "ru": {
+        "section": "Задания   /   Поиск персонажей",
+        "title": "Найди персонажа по имени",
+        "body": "Введи «Адам» на вкладке «Сейчас». Открой карту или нажми «Метка», чтобы идти по стрелке.",
+        "labels": [
+          "Карта покажет гончарную мастерскую",
+          "Стрелка приведёт к Адаму"
+        ]
+      },
+      "en": {
+        "section": "Quests   /   Find a character",
+        "title": "Find a character by name",
+        "body": "Search for Adam under Now. Open the map or click Mark to follow the arrow.",
+        "labels": [
+          "Find the workshop on the map",
+          "Follow the arrow to Adam"
+        ]
+      },
+      "leftWidth": 845
+    },
+    {
+      "id": "controls",
+      "file": "gallery/14-controls.jpg",
+      "layout": "stack",
+      "scene": [
+        "adam-route",
+        1402,
+        112,
+        1112,
+        626
+      ],
+      "frames": [
+        [
+          "rd-focus-pad",
+          0,
+          0,
+          1110,
+          138
+        ],
+        [
+          "rd-focus",
+          0,
+          0,
+          1110,
+          138
+        ]
+      ],
+      "ru": {
+        "section": "Управление   /   Навигация",
+        "title": "Листай вкладки\nбез мыши",
+        "body": "Нажми левый стик и переключай вкладки кнопками LB и RB. Для ввода текста нужна клавиатура.",
+        "labels": [
+          "Геймпад   ·   L3",
+          "Клавиатура   ·   Tab"
+        ]
+      },
+      "en": {
+        "section": "Controls   /   Navigation",
+        "title": "Browse tabs\nwithout a mouse",
+        "body": "Click the left stick and use LB and RB to switch tabs. You’ll still need a keyboard to type.",
+        "labels": [
+          "Controller   ·   L3",
+          "Keyboard   ·   Tab"
+        ]
+      }
+    },
+    {
+      "id": "acid-search",
+      "file": "gallery/15-acid-search.jpg",
+      "layout": "wide",
+      "scene": [
+        "hill",
+        385,
+        180,
+        1920,
+        1080
+      ],
+      "frames": [
+        [
+          "acid-search",
+          21,
+          153,
+          1068,
+          385
+        ]
+      ],
+      "ru": {
+        "section": "Поручение Звездочёта   /   1 из 7",
+        "title": "Что просил Звездочёт?",
+        "body": "Вернулся в игру через неделю? Найди Звездочёта в журнале и открой поручение о кислоте."
+      },
+      "en": {
+        "section": "The Astrologer’s request   /   1 of 7",
+        "title": "What did the Astrologer ask for?",
+        "body": "Back after a week away? Search the journal for his name. Of the two requests, open the one about acid."
+      }
+    },
+    {
+      "id": "diary",
+      "file": "gallery/16-diary.jpg",
+      "layout": "single",
+      "scene": [
+        "hill",
+        385,
+        180,
+        1920,
+        1080
+      ],
+      "frames": [
+        [
+          "acid-dialogue",
+          20,
+          210,
+          1070,
+          580
+        ]
+      ],
+      "ru": {
+        "section": "Звездочёт   /   2 из 7",
+        "title": "Зачем ему\nкислота?",
+        "body": "В разговоре есть подсказка. Страницу дневника чем-то залили. Чтобы её очистить, нужна кислота. Открой рецепт прямо из задания."
+      },
+      "en": {
+        "section": "Astrologer   /   2 of 7",
+        "title": "Why does he\nneed acid?",
+        "body": "Reread the conversation. Something sticky covers the second half of the diary. Open the acid recipe right from the quest."
+      }
+    },
+    {
+      "id": "acid-recipe",
+      "file": "gallery/17-acid-recipe.jpg",
+      "layout": "single",
+      "scene": [
+        "hero",
+        415,
+        255,
+        1776,
+        999
+      ],
+      "frames": [
+        [
+          "acid-recipe",
+          18,
+          267,
+          1075,
+          523
+        ]
+      ],
+      "ru": {
+        "section": "Звездочёт   /   3 из 7",
+        "title": "Проверь,\nчего не хватает",
+        "body": "Раствор хаоса уже есть у алхимического стола II. Осталось изготовить токсичный порошок и экстракт токсичности."
+      },
+      "en": {
+        "section": "Astrologer   /   3 of 7",
+        "title": "See what’s\nmissing",
+        "body": "The alchemy workbench already has access to chaos solution. You still need toxic powder and toxic extract to make the acid."
+      }
+    },
+    {
+      "id": "acid-chain",
+      "file": "gallery/18-acid-chain.jpg",
+      "layout": "single",
+      "scene": [
+        "hero",
+        415,
+        255,
+        1776,
+        999
+      ],
+      "frames": [
+        [
+          "acid-chain",
+          21,
+          271,
+          1039,
+          684
+        ]
+      ],
+      "ru": {
+        "section": "Звездочёт   /   4 из 7",
+        "title": "Проследи\nцепочку до\nсырья",
+        "body": "Цветок даст порошок, а желе — экстракт. Но в рюкзаке раствора хаоса нет. Придётся искать крыло летучей мыши?"
+      },
+      "en": {
+        "section": "Astrologer   /   4 of 7",
+        "title": "Trace each\ningredient\nto its source",
+        "body": "A red flower gives you powder, orange jelly gives you extract. But there’s no chaos solution in your backpack. Do you need to hunt for a bat wing?"
+      }
+    },
+    {
+      "id": "acid-shelf",
+      "file": "gallery/19-acid-shelf.jpg",
+      "layout": "wide",
+      "scene": [
+        "hero",
+        415,
+        255,
+        1776,
+        999
+      ],
+      "frames": [
+        [
+          "acid-shelf",
+          20,
+          217,
+          1070,
+          369
+        ]
+      ],
+      "ru": {
+        "section": "Поручение Звездочёта   /   5 из 7",
+        "title": "Крыло можно не искать",
+        "body": "Раствор хаоса лежит на стеллаже в лаборатории. В рюкзаке его нет, но стол может взять его оттуда."
+      },
+      "en": {
+        "section": "The Astrologer’s request   /   5 of 7",
+        "title": "Skip the hunt for a bat wing",
+        "body": "The workbench can use the chaos solution on the lab rack, even though there’s none in your backpack."
+      }
+    },
+    {
+      "id": "acid-pin",
+      "file": "gallery/20-acid-pin.jpg",
+      "layout": "single",
+      "scene": [
+        "hero",
+        415,
+        255,
+        1776,
+        999
+      ],
+      "frames": [
+        [
+          "acid-pin",
+          19,
+          268,
+          1072,
+          541
+        ]
+      ],
+      "ru": {
+        "section": "Звездочёт   /   6 из 7",
+        "title": "Закрепи цель\nна один флакон",
+        "body": "В рецепте кислоты нажми «+ В цели». Звездочёту хватит одного флакона. Оставь 1 и нажми «Закрепить»."
+      },
+      "en": {
+        "section": "Astrologer   /   6 of 7",
+        "title": "Pin a goal for\none vial",
+        "body": "Click “+ Goal” in the acid recipe. The Astrologer only needs one vial. Leave the quantity at 1 and click Pin."
+      }
+    },
+    {
+      "id": "acid-hud",
+      "file": "gallery/21-acid-hud.jpg",
+      "layout": "hud",
+      "scene": [
+        "acid-hud",
+        904,
+        64,
+        1656,
+        932,
+        "screen"
+      ],
+      "frames": [],
+      "ru": {
+        "section": "Поручение Звездочёта   /   7 из 7",
+        "title": "Цель на виду",
+        "body": "Сверни блокнот. Пока идёшь за цветком и желе, на экране видно, что осталось изготовить."
+      },
+      "en": {
+        "section": "The Astrologer’s request   /   7 of 7",
+        "title": "Track your progress",
+        "body": "Close the notebook. As you gather the flower and jelly, the checklist shows what you still need to craft."
+      }
+    }
+  ]
+}

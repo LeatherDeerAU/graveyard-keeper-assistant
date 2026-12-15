@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="{{lang}}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} · {{version}} · Graveyard Keeper</title>
+<style>
+:root{color-scheme:dark;--text:#fff3dd;--dim:#b3bcca;--gold:#ffcf80;--line:#364154}
+*{box-sizing:border-box}html{background:#0e131d;color:var(--text);font:17px/1.58 "Segoe UI",sans-serif}body{margin:0 auto;width:min(94%,1180px);padding-bottom:60px}
+header,nav,footer,.bar{display:flex;align-items:center;gap:12px}header{justify-content:space-between;margin:24px 0}
+a{color:var(--gold);text-underline-offset:4px}h1{font:700 clamp(24px,3vw,34px)/1.2 Georgia;margin:0}header small{letter-spacing:1.6px;color:var(--dim);font-size:13px;font-weight:600}
+figure{margin:0}figure img{display:block;width:100%;height:auto;cursor:zoom-in;border:1px solid var(--line);border-radius:8px}figcaption{display:none}
+button{color:inherit;background:#1a2130;cursor:pointer;border:1px solid var(--line);font:600 15px/1.4 "Segoe UI",sans-serif;padding:9px 16px;border-radius:6px}
+button:hover,button[aria-current]{border-color:var(--gold);color:var(--gold)}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.bar{margin:14px 0;justify-content:space-between}.bar span{font-variant-numeric:tabular-nums;color:var(--gold);font-size:15px}#caption{flex:1}
+#thumbs{display:flex;gap:9px;padding:3px;overflow-x:auto;scrollbar-color:#586478 #131927}
+#thumbs button{padding:0;flex:0 0 119px;overflow:hidden;border:2px solid transparent;opacity:.65}
+#thumbs button[aria-current]{opacity:1;border-color:var(--gold)}#thumbs img{width:100%;display:block}
+article{max-width:815px;margin:50px auto 0}article p,li{color:#d8dfeb}b,h2{color:var(--text)}h2{font:700 33px/1.2 Georgia}
+.lead{font-size:21px;color:var(--gold);padding-bottom:26px;border-bottom:1px solid var(--line)}footer{margin-top:42px;padding-top:16px;border-top:1px solid var(--line);justify-content:space-between;color:var(--dim)}
+dialog{background:#0b0e14;max-width:100%;max-height:100%;width:100vw;height:100dvh;border:0;padding:0;overflow:auto}dialog::backdrop{background:#000e}
+dialog img{width:100%;min-height:100%;object-fit:contain;display:block;cursor:zoom-in}dialog img.full{width:max(100%,1920px);cursor:zoom-out}dialog button{position:fixed;right:20px;top:17px;z-index:2}
+@media(max-width:740px){header{margin:14px 0}header small,#caption{display:none}header a{font-size:14px}nav{gap:6px}button{padding:8px;font-size:13px}.bar{gap:4px}.bar span{font-size:13px}#thumbs button{flex-basis:87px}article{margin-top:28px}.lead{font-size:18px}}
+</style>
+<header id="top"><div><small>GRAVEYARD KEEPER  /  {{version}}</small><h1>{{title}}</h1></div><a href="#about">{{about}} ↓</a></header>
+<main>
+<section aria-label="{{gallery}}">
+<div id="slides">{{figures}}</div>
+<div class="bar"><span id="counter"></span><strong id="caption" aria-live="polite"></strong>
+<nav><button id="prev" aria-label="{{prev}}">‹ {{prev}}</button><button id="zoom">{{zoom}}</button><button id="next" aria-label="{{next}}">{{next}} ›</button></nav>
+</div>
+<div id="thumbs"></div>
+</section>
+<article id="about"><h2>{{about}}</h2><p class="lead">{{summary}}</p>
+{{description}}
+</article></main>
+<footer><span>Keeper Assistant · {{version}}</span><a href="#top">{{gallery}} ↑</a></footer>
+<dialog aria-label="{{zoom}}"><button id="close">{{close}} ×</button><img alt=""></dialog>
+<script>
+const el=s=>document.querySelector(s), figures=Array.from(document.querySelectorAll('figure')), viewer=el('dialog'), full=el('dialog img')
+let active=0
+const buttons=figures.map((fig,i)=>{
+  const button=document.createElement('button'), thumb=new Image()
+  thumb.src=fig.firstChild.src
+  thumb.alt=fig.lastChild.textContent
+  button.title=thumb.alt
+  button.append(thumb)
+  button.onclick=()=>show(i)
+  fig.firstChild.onclick=openViewer
+  el('#thumbs').append(button)
+  return button
+})
+function show(n){
+  figures[active].hidden=true
+  buttons[active].removeAttribute('aria-current')
+  active=(n+figures.length)%figures.length
+  const fig=figures[active]
+  fig.hidden=false
+  const button=buttons[active], strip=el('#thumbs')
+  button.setAttribute('aria-current','true')
+  strip.scrollLeft+=button.getBoundingClientRect().left-strip.getBoundingClientRect().left-(strip.clientWidth-button.offsetWidth)/2
+  el('#caption').textContent=fig.lastChild.textContent
+  el('#counter').textContent=String(active+1).padStart(2,'0')+' / '+figures.length
+  if(viewer.open) syncViewer()
+}
+function syncViewer(){
+  const image=figures[active].firstChild
+  full.src=image.src
+  full.alt=image.alt
+  full.classList.remove('full')
+  viewer.scrollTo(0,0)
+}
+function openViewer(){viewer.showModal();syncViewer()}
+el('#prev').onclick=()=>show(active-1)
+el('#next').onclick=()=>show(active+1)
+el('#zoom').onclick=openViewer
+el('#close').onclick=()=>viewer.close()
+full.onclick=()=>full.classList.toggle('full')
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey)return
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(active+(e.key==='ArrowRight'?1:-1))}
+})
+show(Math.max(0,figures.findIndex(f=>f.id===location.hash.slice(1))))
+</script>
+</html>

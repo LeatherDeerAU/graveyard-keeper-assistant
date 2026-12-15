@@ -1,0 +1,19 @@
+Keeper Assistant · Steam 1.407 x86 · Windows · .NET Framework 4.8
+
+1. Close the game and back up your saves and BepInEx\KeeperAssistant.
+   Run the Setup EXE, check the game folder and choose Install or Update.
+2. Launch through Steam. Load a save and check F8 → gear → About.
+
+Run Setup again to repair a missing plugin, undo the last update or remove the mod.
+Rollback restores the plugin only. Removal clears the rollback copy. Both keep your data and shared BepInEx.
+Setup is offline and unsigned. Keep Windows security enabled. Use a separate manual archive if blocked.
+If Vortex manages the game, use Vortex for the whole process. Never combine both methods.
+
+1. Закрой игру и сделай копию сейвов и BepInEx\KeeperAssistant.
+   Запусти EXE установщика, проверь папку игры и нажми «Установить» или «Обновить».
+2. Запусти через Steam. Загрузи сейв и проверь F8 → шестерёнка → О моде.
+
+Снова запусти установщик для восстановления пропавшей DLL, отката обновления или удаления мода.
+Откат возвращает только плагин. Удаление очищает его резервную копию. Данные и общий BepInEx остаются.
+Установщик работает офлайн, без цифровой подписи. Если Windows блокирует его, оставь защиту включённой
+и используй архив для ручной установки. Если игрой управляет Vortex, используй только Vortex.

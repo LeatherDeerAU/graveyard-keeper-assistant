@@ -1,0 +1,47 @@
+name: Portable checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portable-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@d4c94342e560b34958eacfc5d055d21461ed1c5d # v5.0.0
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with:
+          node-version: '24.12.0'
+          package-manager-cache: false
+      - name: Run portable tests without the game
+        run: python scripts/keeper.py check
+      - name: Fetch pinned public installer inputs
+        run: >-
+          python tools/installer/inputs.py --deps .cache/ci-setup/deps
+          --net48 .cache/ci-setup/net48.nupkg --vortex-extension .cache/ci-setup/vortex.js
+      - name: Verify the Windows install lifecycle on synthetic inputs
+        run: >-
+          python tools/installer/smoke.py --deps .cache/ci-setup/deps
+          --net48 .cache/ci-setup/net48.nupkg --vortex-extension .cache/ci-setup/vortex.js

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- SDK supplies the compiler; all framework references come from Unity/Mono. -->
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <NoStdLib>true</NoStdLib>
+    <LangVersion>5</LangVersion>
+  </PropertyGroup>
+  <Import Project="Sources.props" />
+  <Import Project="GameReferences.props" />
+  <ItemGroup><Compile Include="@(HostSource)" /></ItemGroup>
+</Project>
