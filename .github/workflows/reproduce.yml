@@ -1,0 +1,56 @@
+name: Reproduce Keeper Assistant 0.5.0
+on:
+  push:
+    branches: [codex/reproduce-050]
+permissions:
+  contents: read
+  attestations: write
+  id-token: write
+jobs:
+  reproduce:
+    if: github.repository == 'LeatherDeerAU/graveyard-keeper-assistant' && github.actor == 'LeatherDeerAU'
+    runs-on: [self-hosted, ka-v050-ephemeral]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: refs/tags/v0.5.0
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build each target twice using private macOS references
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/kit/node/bin:$PATH"
+          export KEEPER_DOTNET="$HOME/kit/dotnet/dotnet" DOTNET_CLI_TELEMETRY_OPTOUT=1
+          kit="$HOME/kit/kits/macos-metadata-only"
+          deps="$HOME/kit/trust-ci-installer-public"
+          test "$(git rev-parse HEAD)" = ee9739a22097d5346a091ecf647c212c67bb6399
+          test "$(git rev-parse 'refs/tags/v0.5.0^{commit}')" = "$(git rev-parse HEAD)"
+          git branch -f main refs/remotes/origin/main
+          python3 scripts/keeper.py package --tag v0.5.0 --target macOS --references "$kit" --output out/mac
+          python3 scripts/keeper.py package --tag v0.5.0 --target Windows --windows-trial --references "$kit" --installer-deps "$deps/deps" --net48 "$deps/net48.nupkg" --vortex-extension "$deps/vortex.js" --output out/win
+          mkdir verified
+          cp out/mac/*.zip out/win/*Manual*.zip out/win/*Vortex*.zip verified/
+          cp out/mac/build-provenance.json verified/macos-build.json
+          cp out/win/build-provenance.json verified/windows-trial-build.json
+          (cd verified && sha256sum *.zip *.json > SHA256SUMS)
+          sha256sum -c <<'EXPECTED'
+          cf293314c20c14722104d7a515fb031fc98e8c85333a0005931bcf41aec62b3f  out/mac/KeeperAssistant-0.5.0-macOS.zip
+          9a2c31d711b73554ad085942c429d30eb7ccaf3e9ebd9e5850a625cddbde1332  out/win/KeeperAssistant-0.5.0-Manual-Windows-UNVERIFIED.zip
+          2534ec8e8ca253672865c867024e023c1c417375b7a558d354c69be5ccfb7368  out/win/KeeperAssistant-0.5.0-Vortex-TEST-Windows-UNVERIFIED.zip
+          24657da6de70abb804e82d8c214d9d9245a50fc9fc661a73cd02451060856823  out/win/KeeperAssistant-0.5.0-Setup-Windows-UNVERIFIED.exe
+          50548e09a5422762497dcdf7126a69933bd1275f8b3eaecb4751afa94cffeb9f  out/win/KeeperAssistant-0.5.0-Third-Party-Sources-Windows-UNVERIFIED.zip
+          EXPECTED
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: keeper-050
+          path: verified/*
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/attest-build-provenance@e4d4f7c39adfa4c260fb5c147f0622000aa14b99
+        with:
+          subject-path: |
+            verified/*
+            out/win/*.exe
+            out/win/*Sources*.zip
