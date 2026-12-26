@@ -15,6 +15,12 @@ namespace KeeperAssistantMod.Features.Quests
 {
     public sealed class QuestPanel : OverlayPanel
     {
+        internal Func<bool> CanCollectQuest { get; set; }
+        internal Action<ItemAmount[]> OpenQuestErrand { get; set; }
+        IGameSnapshotView questErrandSnapshot;
+        string questErrandKey;
+        ItemAmount[] questErrandTargets;
+        bool showQuestErrand;
         readonly IQuestPanelState state;
         readonly QuestGuideService quests;
         readonly IRecipeLookup recipeIndex;
@@ -559,8 +565,9 @@ namespace KeeperAssistantMod.Features.Quests
         }
         void DrawCurrentStep(QuestHelp help, string key, bool finderAtStep, IGameSnapshotView snapshot, float width)
         {
+            SampleQuestErrand(key, snapshot);
             string itemFact = help.Dialogue == null ? null : help.Dialogue.ItemFact;
-            if (string.IsNullOrEmpty(help.CardAction) && string.IsNullOrEmpty(itemFact) && help.MaterialsSummary == null) return;
+            if (string.IsNullOrEmpty(help.CardAction) && string.IsNullOrEmpty(itemFact) && help.MaterialsSummary == null && !showQuestErrand) return;
             GUILayout.Space(Px(16));
             Notebook.SectionHeading(T("goals.currentStepHeading"), null, Style.ItemCount, Style.PreparationRow);
             Notebook.BeginBlock(Style.Step);
@@ -597,7 +604,32 @@ namespace KeeperAssistantMod.Features.Quests
                     GUILayout.EndHorizontal();
                 }
             }
+            if (showQuestErrand)
+            {
+                GUILayout.Space(Px(8));
+                if (Notebook.Button(T("agent.errand.collectQuest"), Style.Link, GUILayout.ExpandWidth(false), GUILayout.Height(Px(26))))
+                {
+                    var targets = questErrandTargets;
+                    DeferUiChange(() => OpenQuestErrand(targets));
+                }
+            }
             Notebook.EndBlock();
+        }
+
+        void SampleQuestErrand(string key, IGameSnapshotView snapshot)
+        {
+            if (Event.current.type != EventType.Layout) return;
+            showQuestErrand = false;
+            if (CanCollectQuest == null || !CanCollectQuest() || snapshot.InventoryIndex == null) return;
+            if (questErrandSnapshot != snapshot || questErrandKey != key)
+            {
+                questErrandSnapshot = snapshot;
+                questErrandKey = key;
+                questErrandTargets = quests.ActiveMaterialTargets(key, snapshot);
+            }
+            showQuestErrand = questErrandTargets.Length > 0 && questErrandTargets.Length <= AgentErrandRequest.MaxLines &&
+                questErrandTargets.All(item => item.count <= AgentErrandRequest.MaxAmount) &&
+                questErrandTargets.Any(item => snapshot.InventoryIndex.InBackpack(item.id) < item.count);
         }
         void DrawPreparation(QuestHelp help, string taskId)
         {

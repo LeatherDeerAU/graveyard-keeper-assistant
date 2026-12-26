@@ -36,9 +36,12 @@ def compile_dll(target, sources, references):
                     *("-r:" + str(p) for p in references), *sources], check=True)
 
 
-def rebuild(repo, game):
-    result = subprocess.run([sys.executable, repo / "scripts/macos/Build-macos.py",
-                             "--dotnet", sdk()[0], "--check-only", "--game-root", game],
+def rebuild(repo, game, output=None):
+    command = [sys.executable, repo / "scripts/macos/Build-macos.py",
+               "--dotnet", sdk()[0], "--check-only", "--game-root", game]
+    if output is not None:
+        command.extend(("--output", output))
+    result = subprocess.run(command,
                             text=True, stdout=subprocess.PIPE)
     if result.returncode:
         print(result.stdout, file=sys.stderr)
@@ -62,7 +65,7 @@ def sandbox(game, temp):
         subprocess.run(["clang++", "-arch", "x86_64", "-std=c++14", "-framework", "AppKit",
                         Path(__file__).with_name("BackgroundPlayer.mm"),
                         app / "Contents/Frameworks/UnityPlayer.dylib",
-                        "-Wl,-rpath,@executable_path/../Frameworks",
+                        "-Wl,-rpath,@executable_path/../Frameworks", "-Wl,-export_dynamic",
                         "-o", app / "Contents/MacOS/KeeperQA"], check=True)
         info.write_bytes(plistlib.dumps(props))
         shutil.copy2(game / "libdoorstop.dylib", root)
@@ -93,8 +96,20 @@ PROFILE = """
 """
 
 
+def personal_saves(support):
+    return (support / "Lazy Bear Games/Graveyard Keeper",
+            support / "unity.Lazy Bear Games.Graveyard Keeper", support / "Steam/userdata")
+
+
+def is_copied_slot(save):
+    support = Path.home() / "Library/Application Support"
+    denied = [path.resolve() for path in personal_saves(support)]
+    return all(not any(save.with_suffix(ext).resolve().is_relative_to(path) for path in denied) for ext in (".dat", ".info"))
+
+
 def launch(args, root, output, env):
     support = Path.home() / "Library/Application Support"
+    saves, legacy, steam = personal_saves(support)
     home = root / "home"
     home.mkdir()
     temp = root / "tmp"
@@ -103,17 +118,19 @@ def launch(args, root, output, env):
     binary = app / "Contents/MacOS/KeeperQA"
     sandbox_command = [
         "/usr/bin/sandbox-exec", "-D", f"ROOT={root}", "-D", f"REPORT={getattr(args, 'report_root', output)}",
-        "-D", f"SAVES={support / 'Lazy Bear Games/Graveyard Keeper'}",
-        "-D", f"LEGACY={support / 'unity.Lazy Bear Games.Graveyard Keeper'}",
-        "-D", f"STEAM={support / 'Steam/userdata'}", "-p", PROFILE,
+        "-D", f"SAVES={saves}", "-D", f"LEGACY={legacy}", "-D", f"STEAM={steam}", "-p", PROFILE,
     ]
     player = [binary, "-force-metal", "-screen-fullscreen", "0",
               "-screen-width", str(args.width), "-screen-height", str(args.height),
               "-logFile", output / "player.log"]
+    if env.get("KEEPER_CAPTURE_OPERATOR") == "1":
+        player.insert(1, "-noaudio")
     # sandbox-exec is a system binary. Set Doorstop variables after it starts.
     variables = dict(HOME=str(home), CFFIXED_USER_HOME=str(home), TMPDIR=str(temp) + "/",
                      PATH="/usr/bin:/bin", KEEPER_CAPTURE_JOB=env["KEEPER_CAPTURE_JOB"],
                      KEEPER_CAPTURE_WATCH=env["KEEPER_CAPTURE_WATCH"],
+                     KEEPER_CAPTURE_FAST_WAIT=env.get("KEEPER_CAPTURE_FAST_WAIT", "0"),
+                     KEEPER_CAPTURE_OPERATOR=env.get("KEEPER_CAPTURE_OPERATOR", "0"),
                      DYLD_INSERT_LIBRARIES=str(root / "libdoorstop.dylib"),
                      DYLD_LIBRARY_PATH=str(root), DOORSTOP_ENABLED="1",
                      DOORSTOP_TARGET_ASSEMBLY=str(root / "BepInEx/core/BepInEx.Preloader.dll"))

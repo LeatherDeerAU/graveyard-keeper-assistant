@@ -6,10 +6,11 @@ using Newtonsoft.Json;
 using KeeperAssistantMod.Core;
 using System.Globalization;
 using KeeperAssistantMod.Features.Quests;
+using KeeperAssistantMod.Features.Recipes;
 
 namespace KeeperAssistantMod.Persistence
 {
-    public sealed partial class AssistantSession : INowPanelState, IQuestPanelState, IRecipesPanelState, IInventoryPanelState
+    public sealed partial class AssistantSession : INowPanelState, IQuestPanelState, IRecipesPanelState, IInventoryPanelState, IErrandsPanelState
     {
 
         readonly KeeperPlanState.Session ui;
@@ -70,6 +71,30 @@ namespace KeeperAssistantMod.Persistence
             {
                 return ui.saveDocument ?? UnboundDocument;
             }
+        }
+        string IErrandsPanelState.ErrandSaveKey { get { return CanChangeGoal ? ui.activeSaveKey : null; } }
+        IReadOnlyList<ErrandKit> IErrandsPanelState.ErrandKits { get { return Document.errandKits; } }
+
+        string IErrandsPanelState.SaveErrandKit(string expectedSaveKey, ErrandKit kit)
+        {
+            if (!CanChangeGoal || expectedSaveKey != ui.activeSaveKey || kit == null || !kit.IsValid()) return null;
+            var kits = Document.errandKits;
+            int position = kit.id == null || kits == null ? -1 : kits.FindIndex(value => value.id == kit.id);
+            if (kit.id != null && position < 0) return null;
+            string name = kit.name.Trim();
+            if (kits != null && kits.Any(value => value.id != kit.id &&
+                string.Equals(value.name, name, StringComparison.OrdinalIgnoreCase))) return null;
+            var stored = kit.Copy();
+            stored.name = name;
+            if (position < 0)
+            {
+                if (kits == null) Document.errandKits = kits = new List<ErrandKit>();
+                stored.id = Guid.NewGuid().ToString("N");
+                kits.Add(stored);
+            }
+            else kits[position] = stored;
+            Commit();
+            return stored.id;
         }
         public KeeperPlanState.ListView CurrentList
         {

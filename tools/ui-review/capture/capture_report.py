@@ -86,6 +86,18 @@ def check_focus_release(output, cases, records, case, released):
     return issues
 
 
+def order_evidence(output, case):
+    if not (case.get("agentOrder") or case.get("agentErrand") or case.get("agentGarden")):
+        return []
+    key = case["id"]
+    after = output / "after"
+    files = [after / f"{key}-order.jsonl", after / f"{key}-timing.json"]
+    files.extend(path for path in sorted(after.glob(f"{key}-*.png")) if path.name != f"{key}-window.png")
+    if case.get("agentStoreBefore"):
+        files.extend((output / "chest.jsonl", output / "chest-before-order.png"))
+    return [path.relative_to(output).as_posix() for path in files if path.is_file()]
+
+
 def render_case(output, job, records, case):
     from PIL import Image
 
@@ -175,11 +187,16 @@ def render_case(output, job, records, case):
         trace += '<div class="trace">' + " · ".join(escape(v) for v in methods + paths) + "</div>"
     warnings = "".join(f'<p class="warning">{escape(item)}</p>' for item in checks["issues"])
     conditions = condition_html(case, rows["after"])
+    evidence = order_evidence(output, case)
+    audit = ""
+    if evidence:
+        audit_links = " &nbsp; ".join(f'<a href="{quote(path)}">{escape(Path(path).name)}</a>' for path in evidence)
+        audit = f'<details><summary>{tr("Order evidence")}</summary>{audit_links}</details>'
     section = (f'<section id="{key}" data-changed="{int(different)}" data-issue="{int(problem)}" '
                f'data-comparable="{int(checks["comparable"])}" data-lang="{case["language"]}" style="{style}">'
                f'{trace}<h2>{title}</h2><p>{conditions}</p>{warnings}<nav>{tabs}</nav>'
                f'<div class="frames">{figures}</div><p>{escape(" · ".join(notes))}</p>'
-               f'<footer>{tr("Full frame")} &nbsp; {" &nbsp; ".join(links)}</footer></section>')
+               f'{audit}<footer>{tr("Full frame")} &nbsp; {" &nbsp; ".join(links)}</footer></section>')
     return section, dict(id=key, changedPixels=changed, repeatChangedPixels=repeated, changed=different,
                          moved=moved, resized=resized, scope=rows["after"].get("scope"),
                          changeBounds=bounds, focus=focus, **checks)
@@ -290,8 +307,11 @@ def report(output, job, start=None):
             f'<a href="#{r["id"]}">{r["id"]}</a>' for r in flagged) + '</p>'
     heading = tr("Comparison") if "before" in records else tr("Screenshots")
     timing = tr("Archive recheck") if job.get("rechecked") else tr("Run")
+    slot = tr("Slot 25")
+    if job.get("replayWorld") == "shared":
+        slot = f'{tr("Shared QA world")} · {tr("Slot 25")} · {tr("Order stage")} {job["replayStage"]}'
     header = (f'<h1>{tr("Keeper Assistant")} · {heading}</h1>'
-              f'<p>{tr("Slot 25")} · {job["width"]} × {job["height"]} · {timing} · {elapsed:.2f} {tr("s")} {summary}</p>'
+              f'<p>{slot} · {job["width"]} × {job["height"]} · {timing} · {elapsed:.2f} {tr("s")} {summary}</p>'
               f'<details><summary>{tr("Builds")}</summary>{revisions}</details>{impact_html(job.get("selection"), output)}'
               f'{warnings}<nav class="filters">{controls}</nav>')
     (output / "compare.html").write_text(page.replace("<!--cases-->", "".join(sections))

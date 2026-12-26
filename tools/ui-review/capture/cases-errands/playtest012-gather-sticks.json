@@ -1,0 +1,33 @@
+[
+  {
+    "id": "012-gather-sticks-for-yard",
+    "screen": "stock-items",
+    "language": "ru",
+    "percent": 100,
+    "windowWidth": 760,
+    "item": "stick",
+    "query": "палка",
+    "agentErrand": {
+      "source": 0,
+      "destination": 331,
+      "lines": [
+        {
+          "item": "stick",
+          "amount": 3,
+          "reserve": 3
+        }
+      ],
+      "outcome": "done",
+      "allowMine": true,
+      "repeat": true,
+      "bag": {
+        "stick": 0
+      },
+      "chests": {
+        "331": {
+          "stick": 3
+        }
+      }
+    }
+  }
+]

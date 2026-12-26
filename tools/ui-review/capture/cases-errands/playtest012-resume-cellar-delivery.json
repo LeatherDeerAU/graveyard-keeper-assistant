@@ -1,0 +1,20 @@
+[
+  {
+    "id": "012-resume-cellar-delivery-on-route",
+    "screen": "recipe-craft",
+    "language": "ru",
+    "percent": 100,
+    "windowWidth": 760,
+    "item": "pail_water",
+    "agentErrand": {
+      "source": 0,
+      "destination": 3510,
+      "lines": [{"item": "pail_water", "amount": 1, "reserve": 1}],
+      "interrupt": "resume",
+      "outcome": "done",
+      "repeat": true,
+      "bag": {"pail_water": -1},
+      "chests": {"3510": {"pail_water": 1}}
+    }
+  }
+]

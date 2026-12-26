@@ -3,11 +3,13 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 import tempfile
+import time
 import unittest
+from unittest.mock import patch
 
 from PIL import Image
 
-from capture import read_cases, recheck, source_state
+from capture import finish_order_replay, read_cases, recheck, source_state
 from capture_cases import expand_cases, validate_state
 from capture_checks import inspect_case, state_differences
 from capture_report import focus_box, report, save_comparison
@@ -49,6 +51,7 @@ class ScenarioTests(unittest.TestCase):
                          agentExpect={"bread": 2, "flour": -1})
         validate_state(order)
         validate_state(dict(order, agentOrder="resume", agentStopAfter="flour", goalMode="have"))
+        validate_state(dict(order, agentOrder="cancel", agentStopAfter="flour", agentExpect={"flour": -1, "bread": 0}))
         validate_state(dict(order, agentOrder="reopen"))
         for patch in ({"agentOrder": "typo"}, {"agentRecipe": ""}, {"agentExpect": {}},
                       {"agentExpect": {"flour": False}}, {"agentReserve": -1}, {"agentStopAfter": "bread"},
@@ -67,6 +70,56 @@ class ScenarioTests(unittest.TestCase):
             path.write_text(json.dumps([order, dict(order, id="second")]))
             with self.assertRaisesRegex(ValueError, "one case"):
                 read_cases(args)
+
+    def test_order_replay_reads_manifests_in_order(self):
+        order = scenario(screen="recipe-craft", item="bread", agentRecipe="bake", agentOrder="preview")
+        with tempfile.TemporaryDirectory() as folder:
+            start = Path(folder) / "z.json"
+            finish = Path(folder) / "a.json"
+            start.write_text(json.dumps([dict(order, id="first"), dict(order, id="second")]))
+            finish.write_text(json.dumps([dict(order, id="third")]))
+            args = SimpleNamespace(group="", changed=False, file=[], case=[], cases=[start, finish],
+                                   lang=None, opaque_hud=False, order_replay=True, agent_plugin=Path("Agent.dll"))
+            self.assertEqual([case["id"] for case in read_cases(args)], ["first", "second", "third"])
+            finish.write_text(json.dumps([scenario(id="third")]))
+            with self.assertRaisesRegex(ValueError, "only Agent orders"):
+                read_cases(args)
+
+    def test_errand_manifests_verify_every_selected_inventory(self):
+        root = Path(__file__).parent / "cases-errands"
+        cases = [case for path in sorted(root.glob("*.json")) for case in json.loads(path.read_text(encoding="utf-8"))]
+        self.assertTrue(cases)
+        for case in cases:
+            validate_state(case)
+        move = next(case for case in cases if case["agentErrand"]["source"] and case["agentErrand"]["destination"])
+        errand = move["agentErrand"]
+        with self.assertRaisesRegex(ValueError, "each selected chest"):
+            validate_state(dict(move, agentErrand=dict(errand, chests={"3435": {"fruit:apple_red_crop": -1}})))
+        with self.assertRaisesRegex(ValueError, "must conserve"):
+            validate_state(dict(move, agentErrand=dict(errand, bag={"fruit:apple_red_crop": 1})))
+        with self.assertRaisesRegex(ValueError, "unmodified"):
+            validate_state(dict(move, fixture={"inventory": [{"item": "fruit:apple_red_crop", "count": 100}]}))
+        produce = next(case for case in cases if case["agentErrand"].get("allowCraft"))
+        production = produce["agentErrand"]
+        with self.assertRaisesRegex(ValueError, "every item and location"):
+            validate_state(dict(produce, agentErrand=dict(production, allowCraft=False)))
+        with self.assertRaisesRegex(ValueError, "spent bag inputs"):
+            validate_state(dict(produce, agentErrand=dict(production, bag=dict(production["bag"], stick=10))))
+        cancel = next(case for case in cases if case["agentErrand"].get("interrupt") == "cancel")
+        cancelled = cancel["agentErrand"]
+        with self.assertRaisesRegex(ValueError, "Pause and then resume or cancel"):
+            validate_state(dict(cancel, agentErrand=dict(cancelled, interrupt="resume")))
+        with self.assertRaisesRegex(ValueError, "cancellation before transfer"):
+            validate_state(dict(cancel, agentErrand=dict(cancelled, bag={"pail_water": -1}, chests={"3510": {"pail_water": 1}})))
+
+    def test_garden_manifests_use_an_unmodified_catalogue(self):
+        root = Path(__file__).parent / "cases-garden"
+        cases = [case for path in sorted(root.glob("*.json")) for case in json.loads(path.read_text(encoding="utf-8"))]
+        self.assertEqual({case["agentGarden"]["outcome"] for case in cases}, {"refused", "stopped", "done"})
+        for case in cases:
+            validate_state(case)
+            with self.assertRaisesRegex(ValueError, "unmodified recipe catalogue"):
+                validate_state(dict(case, location="garden"))
 
     def test_registered_fixtures(self):
         groups, cases = registry()
@@ -248,6 +301,32 @@ class ConditionsTests(unittest.TestCase):
 
 
 class ArchiveTests(unittest.TestCase):
+    def test_order_replay_preserves_reports_before_a_failure(self):
+        order = scenario(screen="recipe-craft", item="bread", agentRecipe="bake", agentOrder="preview")
+        cases = [dict(order, id=key) for key in ("first", "second", "third")]
+        job = dict(cases=cases, saveSha256="dat", saveInfoSha256="info", orderSpeed=False)
+        with tempfile.TemporaryDirectory() as folder, patch("capture.write_report", return_value=True) as report_stage:
+            output = Path(folder)
+            first, second = output / "01-first", output / "02-second"
+            first.mkdir()
+            second.mkdir()
+            stage_job = dict(job, cases=cases[:1], replayWorld="shared", replayStage=1)
+            (first / "capture-job.json").write_text(json.dumps(stage_job))
+            (first / "complete.txt").write_text("12.5")
+            (first / "after").mkdir()
+            (first / "after/first-order.jsonl").write_text('{"phase":"result"}\n')
+            (second / "started.txt").touch()
+            (second / "failure.txt").write_text("Second order failed")
+            (output / "failure.txt").write_text("Second order failed")
+            with self.assertRaisesRegex(RuntimeError, "Second order failed"):
+                finish_order_replay(SimpleNamespace(poll=lambda: None), output, job, time.monotonic())
+            self.assertEqual(report_stage.call_args.args[:2], (first, stage_job))
+            summary = json.loads((output / "order-replay.json").read_text())
+            self.assertEqual(summary["mode"], "shared-world")
+            self.assertEqual([row["status"] for row in summary["stages"]], ["complete", "failed", "not-started"])
+            self.assertEqual(summary["stages"][0]["elapsed"], 12.5)
+            self.assertFalse(summary["ok"])
+
     def build(self, root, zone="home"):
         job = dict(width=24, height=18, passes=[], saveSha256="save", cases=[scenario(title="<test>")])
         for name in ("before", "after", "repeat"):

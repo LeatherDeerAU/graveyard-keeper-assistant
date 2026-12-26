@@ -105,12 +105,26 @@ sealed class AgentOrderCapture
             if (Count(item.Key) != item.Value) throw new InvalidOperationException("Preview changed " + item.Key);
     }
 
-    public IEnumerator Run()
+    static bool HasDebit(JObject result, string item, int count)
+    {
+        var records = result["receipts"] as JArray;
+        if (records == null) return false;
+        long total = 0;
+        foreach (var row in records)
+        {
+            string kind = (string)row["kind"];
+            if ((kind == "fuel" || kind == "used" || kind == "paid") && (string)row["item"] == item)
+                total += (long)row["count"];
+        }
+        return total == count;
+    }
+
+    public IEnumerator Run(bool fastWaits = false)
     {
         var start = Time.realtimeSinceStartup;
         while (Status()["status"] == null && Time.realtimeSinceStartup - start < 5f) yield return Frame;
         Record("entry", true);
-        IEnumerator button = Press("Поручить", "Delegate");
+        IEnumerator button = Press("Заказать", "Order");
         while (button.MoveNext()) yield return button.Current;
         if (!((bool)Read(panel, "agentDraft"))) throw new InvalidOperationException("No order draft");
         if (scenario.goalMode != "have")
@@ -196,34 +210,39 @@ sealed class AgentOrderCapture
             string last = null;
             bool working = false, cooking = false, preparing = false;
             float next = start;
-            while (Time.realtimeSinceStartup - start < 165f)
+            using (var speed = new OrderReplaySpeed(fastWaits, prefix + "timing.json"))
             {
-                yield return Frame;
-                var state = Status();
-                string message = (string)state["message"];
-                if (chest != null && chest.ObserveWithdrawal()) Record("withdrawn", true);
-                if (!working && Vector2.Distance(MainGame.me.player.pos, origin) > 120)
+                while (Time.realtimeSinceStartup - start < 165f)
                 {
-                    working = true;
-                    Record("approach", true);
+                    speed.BeforeFrame(last, scenario.agentRecipe, preparing, cooking);
+                    yield return Frame;
+                    speed.AfterFrame();
+                    var state = Status();
+                    string message = (string)state["message"];
+                    if (chest != null && chest.ObserveWithdrawal()) Record("withdrawn", true);
+                    if (!working && Vector2.Distance(MainGame.me.player.pos, origin) > 120)
+                    {
+                        working = true;
+                        Record("approach", true);
+                    }
+                    if (!preparing && message != null && message.Contains("Работаю у станка"))
+                    {
+                        preparing = true;
+                        Record("preparation", true);
+                    }
+                    if (!cooking && PastHalfway(message))
+                    {
+                        cooking = true;
+                        Record("processing", true);
+                    }
+                    if (message != last || Time.realtimeSinceStartup >= next)
+                    {
+                        Record("progress", false);
+                        last = message;
+                        next = Time.realtimeSinceStartup + 2;
+                    }
+                    if ((string)state["status"] != "running") break;
                 }
-                if (!preparing && message != null && message.Contains("Работаю у станка"))
-                {
-                    preparing = true;
-                    Record("preparation", true);
-                }
-                if (!cooking && PastHalfway(message))
-                {
-                    cooking = true;
-                    Record("processing", true);
-                }
-                if (message != last || Time.realtimeSinceStartup >= next)
-                {
-                    Record("progress", false);
-                    last = message;
-                    next = Time.realtimeSinceStartup + 2;
-                }
-                if ((string)state["status"] != "running") break;
             }
             yield return new WaitForSecondsRealtime(.65f);
             yield return Frame;
@@ -239,6 +258,13 @@ sealed class AgentOrderCapture
             if ((string)result["status"] != (cancel ? "cancelled" : "done") ||
                 (string)result["id"] != (string)plan["id"] || Copper != wallet)
                 throw new InvalidOperationException("Order did not finish as agreed: " + result);
+            if (cancel && (((string)result["detail"] ?? "").Contains("Продолжить") ||
+                ((string)result["detail"] ?? "").IndexOf("resume", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                (bool)result["canResume"]))
+                throw new InvalidOperationException("Cancelled order still offers resume");
+            if (cancel && scenario.agentStopAfter != null && !HasDebit(result, scenario.agentStopAfter,
+                    -scenario.agentExpect[scenario.agentStopAfter]))
+                throw new InvalidOperationException("Cancelled order omitted the confirmed debit");
             foreach (var change in scenario.agentExpect)
                 if (Count(change.Key) - initial[change.Key] != change.Value)
                     throw new InvalidOperationException("Unexpected change for " + change.Key);

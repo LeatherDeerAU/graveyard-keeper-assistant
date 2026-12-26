@@ -1,0 +1,37 @@
+[
+  {
+    "id": "refuse-baked-apple-production-without-permission",
+    "screen": "recipe-craft",
+    "language": "ru",
+    "percent": 100,
+    "windowWidth": 760,
+    "item": "snack:baked_apple",
+    "agentErrand": {
+      "source": 0,
+      "destination": 3437,
+      "lines": [{"item": "snack:baked_apple", "amount": 3, "reserve": 0}],
+      "outcome": "refused",
+      "reason": "missing_item",
+      "allowCraft": false,
+      "bag": {"snack:baked_apple": 0},
+      "chests": {"3437": {"snack:baked_apple": 0}}
+    }
+  },
+  {
+    "id": "produce-baked-apples-for-home-chest",
+    "screen": "recipe-craft",
+    "language": "ru",
+    "percent": 100,
+    "windowWidth": 760,
+    "item": "snack:baked_apple",
+    "agentErrand": {
+      "source": 0,
+      "destination": 3437,
+      "lines": [{"item": "snack:baked_apple", "amount": 3, "reserve": 0}],
+      "outcome": "done",
+      "allowCraft": true,
+      "bag": {"snack:baked_apple": 2, "fruit:apple_red_crop": -5, "stick": -10},
+      "chests": {"3437": {"snack:baked_apple": 3}}
+    }
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "approach-home-desk-already-stocked",
+    "screen": "stock-items",
+    "language": "ru",
+    "percent": 100,
+    "windowWidth": 760,
+    "item": "stick",
+    "query": "палка",
+    "agentErrand": {
+      "source": 3435,
+      "destination": 0,
+      "lines": [{"item": "stick", "amount": 1, "reserve": 0}],
+      "approach": {"kind": "builder", "key": "keeper_room_builddesk@3444", "uid": 3444},
+      "outcome": "done",
+      "bag": {"stick": 0},
+      "chests": {"3435": {"stick": 0}}
+    }
+  }
+]

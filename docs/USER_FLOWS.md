@@ -74,9 +74,11 @@ Open Now → Goals → Shared materials → [Show estimate](nexus/en/gallery/07-
 
 ## How do I delegate part of a recipe?
 
-With the optional local Agent build, open **Baked meat → Craft → Delegate**. Choose **Craft more**, enter **2** and preview the plan. On a save with one piece of flesh, a cooking table, an accessible oven and enough sticks, the plan shows both stations. **Prepare only** leaves one raw sliced meat in the bag. **Run order** also fires the oven. In the test save the oven used ten sticks for two portions. Check your own fuel line before starting.
+On the integration branch with Agent, open **Baked meat → Craft → Order**. Choose **Craft more**, enter **2** and preview the plan. On a save with one piece of flesh, a cooking table, an accessible oven and enough sticks, the plan shows both stations. **Prepare only** leaves one raw sliced meat in the bag. **Run order** also fires the oven. In the test save the oven used ten sticks for two portions. Check your own fuel line before starting.
 
 For a missing station, follow the technology or blueprint link and check the plan again. For a stopped order, open it from recipe search and resume only after checking the reason. See [order controls](USAGE.md#delegate-a-recipe-with-keeper-agent).
+
+Packing food for a trip? Open **Stock → Baked apple → Deliver**. Choose **Collect into bag** and select a chest. If you have one apple, a target of **5** adds four. Save the [kit](USAGE.md#moving-supplies) to collect only the shortfall next time.
 
 ![The order shows the cooking table, the oven and the cost of fuel](product/screenshots/routes/order-plan-en.webp)
 

@@ -93,7 +93,8 @@ namespace KeeperAssistantMod.UI
                 inputGuard.ConsumeEscape();
                 if (ScaleMenuOpen) { BackFromSettings(); return; }
                 var session = Context.Session;
-                if (CanReturnToNow()) BackToNow();
+                if (tab == NotebookTab.Recipes && recipesPanel.ShowingErrand) recipesPanel.BackErrand();
+                else if (CanReturnToNow()) BackToNow();
                 else if (tab == NotebookTab.Recipes && ui.browser.page.item != null)
                     ((IRecipesPanelState)session).BackRecipe(snapshot);
                 else if (tab == NotebookTab.Quests && ui.expandedTask != null)

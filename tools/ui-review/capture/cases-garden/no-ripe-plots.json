@@ -1,0 +1,10 @@
+[
+  {
+    "id": "garden-no-ripe-plots",
+    "screen": "recipes-catalog",
+    "language": "ru",
+    "percent": 100,
+    "windowWidth": 760,
+    "agentGarden": {"destination": 3437, "outcome": "refused", "reason": "no_ripe_plots"}
+  }
+]

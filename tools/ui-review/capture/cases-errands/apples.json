@@ -1,0 +1,53 @@
+[
+  {
+    "id": "store-baked-apples",
+    "screen": "recipe-craft",
+    "language": "ru",
+    "percent": 100,
+    "windowWidth": 760,
+    "item": "snack:baked_apple",
+    "agentErrand": {
+      "source": 0,
+      "destination": 3437,
+      "lines": [{"item": "snack:baked_apple", "amount": 4, "reserve": 1}],
+      "outcome": "done",
+      "save": "QA Печёные яблоки",
+      "bag": {"snack:baked_apple": -4},
+      "chests": {"3437": {"snack:baked_apple": 4}}
+    }
+  },
+  {
+    "id": "collect-baked-apples",
+    "screen": "recipe-craft",
+    "language": "ru",
+    "percent": 100,
+    "windowWidth": 760,
+    "item": "snack:baked_apple",
+    "agentErrand": {
+      "source": 3437,
+      "destination": 0,
+      "lines": [{"item": "snack:baked_apple", "amount": 5, "reserve": 0}],
+      "outcome": "done",
+      "repeat": true,
+      "bag": {"snack:baked_apple": 4},
+      "chests": {"3437": {"snack:baked_apple": -4}}
+    }
+  },
+  {
+    "id": "refuse-missing-baked-apple",
+    "screen": "recipe-craft",
+    "language": "ru",
+    "percent": 100,
+    "windowWidth": 760,
+    "item": "snack:baked_apple",
+    "agentErrand": {
+      "source": 3437,
+      "destination": 0,
+      "lines": [{"item": "snack:baked_apple", "amount": 6, "reserve": 0}],
+      "outcome": "refused",
+      "reason": "missing_item",
+      "bag": {"snack:baked_apple": 0},
+      "chests": {"3437": {"snack:baked_apple": 0}}
+    }
+  }
+]

@@ -70,6 +70,20 @@ public sealed partial class NotebookCapture : INotebookCapture
         }
     }
 
+    public void Hide() { context.Session.Visible = false; }
+
+    public object OpenOperatorView(CaptureCase scenario)
+    {
+        // Start on a neutral visible catalogue while retaining the copied slot's
+        // goals, storage names, history and display preferences.
+        current = scenario;
+        var session = context.Session;
+        session.ActiveTab = NotebookTab.Recipes;
+        ((IRecipesPanelState)session).SearchRecipes("");
+        session.Visible = true;
+        return overlay;
+    }
+
     public void Open(CaptureCase scenario)
     {
         ResetExperiment();

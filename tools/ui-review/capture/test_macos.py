@@ -53,6 +53,7 @@ class MacCaptureTests(unittest.TestCase):
             self.assertIn(root / mac.APP / "Contents/MacOS/KeeperQA", command)
             self.assertIn("HOME=" + str(root / "home"), command)
             self.assertIn("CFFIXED_USER_HOME=" + str(root / "home"), command)
+            self.assertIn("KEEPER_CAPTURE_FAST_WAIT=0", command)
             self.assertNotIn("SteamAppId=599140", command)
             self.assertNotIn("SteamAppId", start.call_args.kwargs["env"])
             self.assertEqual(start.call_args.kwargs["cwd"], root)

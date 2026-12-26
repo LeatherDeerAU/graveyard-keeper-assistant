@@ -2,6 +2,12 @@
 
 **English** · [Русский](README.ru.md) · [Player guide](docs/USAGE.md) · [Contribute](CONTRIBUTING.md) · [All guides](docs/README.md)
 
+> **Experimental branch · `codex/assistant-integration`**
+>
+> We branched from [Keeper Assistant 0.5.0](https://github.com/LeatherDeerAU/graveyard-keeper-assistant/commit/ee9739a22097d5346a091ecf647c212c67bb6399) to try a simple idea. Once you have planned a recipe in the notebook, can you hand that same plan to the character without entering it again? The first version added kitchen orders. Playtests led to stock targets, reserves and delivery between chests.
+>
+> The notebook shows the plan and takes the order. [Keeper Agent](https://sourcecraft.dev/cptmactavish208/keeper-agent) on `main` handles movement, work and confirmation. The matching Agent source revision is `008316a53ff7`. See [how to try an order](docs/USAGE.md#delegate-a-recipe-with-keeper-agent). Use a separate test installation and save. This experiment is paused for playtesting and is separate from the [standard notebook](https://github.com/LeatherDeerAU/graveyard-keeper-assistant/tree/main).
+
 Keeper Assistant is an in-game notebook for **Graveyard Keeper**. Pick up a quest after a break, find ingredients across your chests and track a crafting goal while you play. The notebook follows the game language and includes English and Russian.
 
 **[Keeper Assistant 0.5.0](docs/RELEASE.md).** You can [build from source](docs/BUILD.md) or follow the [installation guide](docs/INSTALL.md) if you have a build. GitHub downloads are pending.

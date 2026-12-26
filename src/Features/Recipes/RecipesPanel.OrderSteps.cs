@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using KeeperAssistantMod.Core;
 using KeeperAssistantMod.Game;
 using UnityEngine;
 
@@ -14,6 +15,7 @@ namespace KeeperAssistantMod.Features.Recipes
 
         string orderRowsId, orderRowsLanguage;
         AgentCraftStep[] cachedOrderSteps;
+        SnapshotInventory orderChests;
         OrderRow[] orderRows;
         bool showAllSteps;
 
@@ -21,10 +23,12 @@ namespace KeeperAssistantMod.Features.Recipes
         {
             if (plan.rows == null || Event.current.type != EventType.Layout) return;
             if (orderRowsId != plan.id) showAllSteps = false;
-            if (orderRowsId == plan.id && orderRowsLanguage == ItemLabels.Language && cachedOrderSteps == plan.rows) return;
+            var chests = plan.IsNotebookJob ? errandInventory : null;
+            if (orderRowsId == plan.id && orderRowsLanguage == ItemLabels.Language && cachedOrderSteps == plan.rows && orderChests == chests) return;
             orderRowsId = plan.id;
             orderRowsLanguage = ItemLabels.Language;
             cachedOrderSteps = plan.rows;
+            orderChests = chests;
             orderRows = new OrderRow[plan.rows.Length];
             for (int i = 0; i < orderRows.Length; ++i)
             {
@@ -35,12 +39,33 @@ namespace KeeperAssistantMod.Features.Recipes
                     foreach (var part in step.materials)
                     {
                         string partLabel = T("agent.craft.amount", GoalItemTitle(part.item), part.count);
-                        (part.fuel ? fuel : inputs).Add(partLabel);
+                        (part.fuel ? fuel : inputs).Add(step.kind == "unpack" ? T("agent.errand.use", partLabel) : partLabel);
                     }
-                string title = T(step.kind == "mine" ? "agent.craft.minimum" : "agent.craft.amount", GoalItemTitle(step.item), step.count);
-                orderRows[i] = new OrderRow { Item = step.item, Name = title, Place = step.place,
+                string title = OrderStepTitle(step);
+                if (step.kind == "store" && step.bagAfter.HasValue)
+                    inputs.Add(T("agent.errand.willRemain", step.bagAfter.Value));
+                string place = chests != null && step.chest.HasValue ? ErrandPlace(step.chest.Value) ?? step.place : step.place;
+                orderRows[i] = new OrderRow { Item = step.item, Name = title, Place = place,
                     Inputs = string.Join(", ", inputs.ToArray()), Fuel = string.Join(", ", fuel.ToArray()) };
             }
+        }
+
+        string OrderStepTitle(AgentCraftStep row)
+        {
+            if (row.kind == "approach") return T("agent.errand.approachStep");
+            if (row.kind == "gardenStore") return T("agent.garden.store");
+            string key;
+            switch (row.kind)
+            {
+                case "mine": key = "agent.craft.minimum"; break;
+                case "gather": key = "agent.errand.gather"; break;
+                case "take": key = "agent.errand.take"; break;
+                case "store": key = "agent.errand.store"; break;
+                case "harvest": key = "agent.garden.harvest"; break;
+                case "sow": key = "agent.garden.sow"; break;
+                default: key = "agent.craft.amount"; break;
+            }
+            return T(key, GoalItemTitle(row.item), row.count);
         }
 
         void DrawOrderIcon(string item, float size)
@@ -63,8 +88,11 @@ namespace KeeperAssistantMod.Features.Recipes
                 var row = orderRows[i];
                 GUILayout.Space(Px(i == first ? 4 : 12));
                 GUILayout.BeginHorizontal(GUILayout.ExpandHeight(false));
-                DrawOrderIcon(row.Item, 34);
-                GUILayout.Space(Px(10));
+                if (!string.IsNullOrEmpty(row.Item))
+                {
+                    DrawOrderIcon(row.Item, 34);
+                    GUILayout.Space(Px(10));
+                }
                 GUILayout.BeginVertical(GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(false));
                 GUILayout.Label(row.Name, RecipeStyle.OrderTitle);
                 if (!string.IsNullOrEmpty(row.Inputs)) GUILayout.Label(row.Inputs, RecipeStyle.OrderDetail);

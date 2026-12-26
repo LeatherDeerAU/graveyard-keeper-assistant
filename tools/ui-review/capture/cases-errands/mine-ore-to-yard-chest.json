@@ -1,0 +1,20 @@
+[
+  {
+    "id": "mine-ore-to-yard-chest",
+    "screen": "recipe-craft",
+    "language": "ru",
+    "percent": 100,
+    "windowWidth": 760,
+    "item": "1h_ore_metal",
+    "agentErrand": {
+      "source": 0,
+      "destination": 331,
+      "lines": [{"item": "1h_ore_metal", "amount": 1, "reserve": 0}],
+      "outcome": "done",
+      "allowMine": true,
+      "repeat": true,
+      "bag": {"1h_ore_metal": 0},
+      "chests": {"331": {"1h_ore_metal": 1}}
+    }
+  }
+]

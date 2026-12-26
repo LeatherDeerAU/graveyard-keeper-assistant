@@ -1,0 +1,10 @@
+[
+  {
+    "id": "garden-missing-seeds-after-harvest",
+    "screen": "recipes-catalog",
+    "language": "ru",
+    "percent": 100,
+    "windowWidth": 760,
+    "agentGarden": {"destination": 3437, "outcome": "stopped", "reason": "missing_seed"}
+  }
+]

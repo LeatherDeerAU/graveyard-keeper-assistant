@@ -1,4 +1,5 @@
 using KeeperAssistantMod.Persistence;
+using KeeperAssistantMod.Features.Recipes;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -52,6 +53,8 @@ public static class KeeperPlanState
         public List<Issue> migrationIssues = new List<Issue>();
         public Marker markedContainer, markedRecipeStation;
         public StorageMetaStore storageMeta = new StorageMetaStore();
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        internal List<ErrandKit> errandKits;
 
         // Preserve fields written by other builds when editing the same world's plan.
         [JsonExtensionData]
@@ -335,6 +338,15 @@ public static class KeeperPlanState
     }
     public static void Validate(Document doc)
     {
+        if (doc.errandKits != null)
+        {
+            var keys = new HashSet<string>(StringComparer.Ordinal);
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var kit in doc.errandKits)
+                if (kit == null || string.IsNullOrEmpty(kit.id) || !kit.IsValid() ||
+                    !keys.Add(kit.id) || !names.Add(kit.name.Trim()))
+                    throw new InvalidOperationException("Invalid errand kit in plan.");
+        }
         if (doc.resourceGoals == null) doc.resourceGoals = new List<KeeperAssistantMod.Features.Goals.ResourceGoal>();
         KeeperAssistantMod.Features.Goals.ResourceGoals.Validate(doc.resourceGoals);
         if (!doc.resourceGoals.Any(g => g.id == doc.activeResourceGoal)) doc.activeResourceGoal = null;

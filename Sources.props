@@ -13,6 +13,8 @@
     <CoreSource Include="src/Features/Recipes/RecipeIndex.cs" />
     <CoreSource Include="src/Features/Recipes/RecipeGathering.cs" />
     <CoreSource Include="src/Features/Recipes/AgentCraftClient.cs" />
+    <CoreSource Include="src/Features/Recipes/AgentErrandRequest.cs" />
+    <CoreSource Include="src/Features/Recipes/ErrandStockContext.cs" />
     <CoreSource Include="src/Features/Recipes/ConstructionSites.cs" />
     <CoreSource Include="src/Features/Recipes/RecipeApplications.cs" />
     <CoreSource Include="src/Features/Recipes/RecipeChain.cs" />
@@ -120,6 +122,11 @@
     <RuntimeSource Include="src/Features/Recipes/RecipesPanel.Catalog.cs" />
     <RuntimeSource Include="src/Features/Recipes/RecipesPanel.GoalPreview.cs" />
     <RuntimeSource Include="src/Features/Recipes/RecipesPanel.AgentCraft.cs" />
+    <RuntimeSource Include="src/Features/Recipes/RecipesPanel.Errands.cs" />
+    <RuntimeSource Include="src/Features/Recipes/RecipesPanel.ErrandApproach.cs" />
+    <RuntimeSource Include="src/Features/Recipes/RecipesPanel.Garden.cs" />
+    <RuntimeSource Include="src/Features/Recipes/RecipesPanel.QuestReserve.cs" />
+    <RuntimeSource Include="src/Features/Recipes/RecipesPanel.Receipts.cs" />
     <RuntimeSource Include="src/Features/Recipes/RecipesPanel.OrderSteps.cs" />
     <RuntimeSource Include="src/Features/Recipes/RecipesPanel.Gathering.cs" />
     <RuntimeSource Include="src/Features/Recipes/RecipesPanel.Construction.cs" />

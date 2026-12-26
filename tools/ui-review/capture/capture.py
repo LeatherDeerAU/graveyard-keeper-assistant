@@ -22,7 +22,7 @@ import coverage_map
 import auto_review as auto
 from auto_review import source_state
 from capture_cases import expand_cases, validate_state
-from capture_report import TITLES, report, save_comparison
+from capture_report import TITLES, order_evidence, report, save_comparison
 
 MAC = sys.platform == "darwin"
 HERE = Path(__file__).resolve().parent
@@ -122,13 +122,17 @@ def prepare(args, root):
         host = ET.parse(args.repo / "Sources.props").findall("./ItemGroup/HostSource")
         compile_dll(plugins / "KeeperLoader.dll", [args.repo / node.attrib["Include"] for node in host],
                     refs + [managed / "UnityEngine.InputLegacyModule.dll", managed / "UnityEngine.TextRenderingModule.dll"])
+    if not MAC:
+        refs.append(managed / "UnityEngine.InputLegacyModule.dll")
     if packaged:
         target = plugins / "KeeperAssistant" / args.release_loader.name
         target.parent.mkdir()
         shutil.copyfile(args.release_loader, target)
     plugin = plugins / "CapturePlugin.dll"
     compile_dll(plugin, [HERE / name for name in ("CapturePlugin.cs", "WorldClock.cs", "WorldLocation.cs", "TextAudit.cs",
-                                                "ButtonProbe.cs", "AgentOrderCapture.cs", "OrderChestSetup.cs")], refs)
+                                                "ButtonProbe.cs", "AgentOrderCapture.cs", "OrderChestSetup.cs",
+                                                "OrderReplaySpeed.cs", "AgentErrandCapture.cs", "AgentGardenCapture.cs", "ErrandStockAudit.cs",
+                                                "NotebookOperator.cs", "NotebookOperatorGui.cs", "NotebookOperatorProtocol.cs")], refs)
     return data, refs, plugin
 
 
@@ -162,7 +166,14 @@ def read_cases(args, index=None, full=False):
             raise ValueError("No matching cases. Use --group or --base <revision>. " + screen_map.describe(plan))
         args.selection = dict(plan, repo=str(args.repo), base=args.commit, files=sorted(files))
     elif args.cases:
-        cases = json.loads(args.cases.read_text(encoding="utf-8-sig"))
+        cases = []
+        # read_cases is also used directly by the offline selectors.
+        paths = [args.cases] if isinstance(args.cases, Path) else args.cases
+        for path in paths:
+            batch = json.loads(path.read_text(encoding="utf-8-sig"))
+            if not isinstance(batch, list) or not all(isinstance(case, dict) for case in batch):
+                raise ValueError(f"Expected a JSON array of case objects in {path}")
+            cases.extend(batch)
     else:
         cases = [{"id": f"{screen}-{lang}-{percent}", "screen": screen, "language": lang, "percent": percent}
                  for lang in ("ru", "en") for screen, percent in DEFAULT_CASES.items()]
@@ -200,7 +211,11 @@ def read_cases(args, index=None, full=False):
             raise ValueError(f"Invalid filter: {case}")
         if "phase" in case and case["phase"] not in screen_map.PHASE_ORDER:
             raise ValueError(f"Invalid phase: {case}")
-    if any(c.get("agentOrder") for c in cases):
+    agent_cases = [c for c in cases if c.get("agentOrder") or c.get("agentErrand") or c.get("agentGarden")]
+    if getattr(args, "order_replay", False):
+        if len(agent_cases) != len(cases):
+            raise ValueError("An order replay accepts only Agent orders")
+    elif agent_cases:
         if not getattr(args, "agent_plugin", None) or len(cases) != 1:
             raise ValueError("An Agent order requires --agent-plugin and one case per save copy")
     return cases
@@ -235,6 +250,19 @@ def make_job(args, output, data, refs, plugin, baseline=None):
         job["agentSha256"] = checksum(data.parent / "plugins/Agent.dll")
         if getattr(args, "assistant_loader", None):
             job["loaderSha256"] = checksum(data.parent / "plugins/KeeperAssistant/KeeperLoader.dll")
+    if getattr(args, "order_replay", False):
+        job.update(orderReplay=True, orderSpeed=args.fast_order_waits,
+                   saveInfoSha256=checksum(data.parents[1] / "fixture/25.info"))
+        for index, scenario in enumerate(job["cases"], 1):
+            stage = output / order_stage(index, scenario)
+            stage.mkdir()
+            stage_job = dict(job, output=str(stage), cases=[scenario], orderReplay=False,
+                             replayWorld="shared", replayStage=index)
+            (stage / "capture-job.json").write_text(json.dumps(stage_job, indent=2), encoding="utf-8")
+    if getattr(args, "operator", False):
+        job.update(operatorMode=True, operatorLanguage=args.lang,
+                   saveInfoSha256=checksum(data.parents[1] / "fixture/25.info"))
+        (output / "operator").mkdir(mode=0o700)
     if getattr(args, "package", None):
         job["embedded"] = embedded
         job["loaderSha256"] = checksum(data.parent / "plugins/KeeperAssistant" / args.release_loader.name)
@@ -284,9 +312,8 @@ def build_before(args, folder, trace=False):
     return rebuild(folder, args.game)
 
 
-def finish_batch(process, output, job, start):
-    seeks = sum("phase" in c or "weekday" in c for c in job["cases"])
-    deadline = time.monotonic() + (260 if MAC else 160) + len(job["cases"]) * 10 + 1200 * (job["scan"] + seeks * len(job["passes"]))
+def wait_for_capture(process, output, seconds):
+    deadline = time.monotonic() + seconds
     while not (output / "complete.txt").exists():
         if (output / "failure.txt").exists():
             raise RuntimeError((output / "failure.txt").read_text(encoding="utf-8-sig"))
@@ -295,6 +322,71 @@ def finish_batch(process, output, job, start):
             reason = "timeout" if code is None else f"player exit {code}"
             raise RuntimeError(f"Capture stopped before completion ({reason}). Logs: {output}")
         time.sleep(.15)
+
+
+def order_stage(index, scenario):
+    return f"{index:02d}-{scenario['id']}"
+
+
+def finish_order_replay(process, output, job, start):
+    stages = []
+    failure = None
+    passed = True
+    try:
+        wait_for_capture(process, output, 260 + len(job["cases"]) * 245)
+    except RuntimeError as exc:
+        failure = exc
+    finally:
+        for index, scenario in enumerate(job["cases"], 1):
+            name = order_stage(index, scenario)
+            folder = output / name
+            row = dict(id=scenario["id"], directory=name, status="not-started")
+            stages.append(row)
+            if (folder / "complete.txt").is_file():
+                try:
+                    stage_job = json.loads((folder / "capture-job.json").read_text(encoding="utf-8"))
+                    duration = float((folder / "complete.txt").read_text(encoding="ascii"))
+                    audit = folder / "after" / f"{scenario['id']}-order.jsonl"
+                    if not audit.is_file() or audit.stat().st_size == 0:
+                        raise ValueError(f"Missing order audit for {scenario['id']}")
+                    row.update(elapsed=duration, status="complete")
+                    verified = write_report(folder, stage_job, time.monotonic() - duration)
+                    row.update(report="compare.html", checksPassed=verified)
+                    passed = passed and verified
+                except (ValueError, KeyError, OSError) as exc:
+                    failure = failure or RuntimeError(f"Order report {name}: {exc}")
+                    row.update(status="report-failed", error=str(exc))
+            elif (folder / "started.txt").is_file():
+                row["status"] = "interrupted"
+                if (folder / "failure.txt").is_file():
+                    row.update(status="failed", failure="failure.txt")
+            if row["status"] != "complete":
+                passed = False
+        summary = dict(mode="shared-world", initialSaveSha256=job["saveSha256"],
+                       initialSaveInfoSha256=job["saveInfoSha256"], fastWaits=job["orderSpeed"],
+                       elapsed=time.monotonic() - start, stages=stages, ok=passed and failure is None)
+        path = output / "order-replay.json"
+        path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        print(path, flush=True)
+    if failure:
+        raise failure
+    if any(row["status"] != "complete" for row in stages):
+        raise RuntimeError(f"Incomplete order replay. Logs: {output}")
+    return passed
+
+
+def finish_batch(process, output, job, start):
+    if job.get("orderReplay"):
+        return finish_order_replay(process, output, job, start)
+    if job.get("operatorMode"):
+        print(f"Notebook operator session: {output / 'operator'}", flush=True)
+        wait_for_capture(process, output, 260 + 1200)
+        status = json.loads((output / "operator/closed.json").read_text(encoding="utf-8"))
+        print(f"Notebook operator closed: {status['reason']}", flush=True)
+        return status["reason"] == "operator-closed"
+    seeks = sum("phase" in c or "weekday" in c for c in job["cases"])
+    seconds = (260 if MAC else 160) + len(job["cases"]) * 10 + 1200 * (job["scan"] + seeks * len(job["passes"]))
+    wait_for_capture(process, output, seconds)
     if job["scan"]:
         return
     return write_report(output, job, start)
@@ -319,7 +411,9 @@ def session(args, output, start):
         job = make_job(args, output, *setup)
         shutil.copy2(output / "capture-job.json", root / "capture-job.json")
         env = dict(os.environ, KEEPER_CAPTURE_JOB=str(root / "capture-job.json"),
-                   KEEPER_CAPTURE_WATCH="1" if args.watch else "0")
+                   KEEPER_CAPTURE_WATCH="1" if args.watch else "0",
+                   KEEPER_CAPTURE_FAST_WAIT="1" if job.get("orderReplay") and job.get("orderSpeed") else "0",
+                   KEEPER_CAPTURE_OPERATOR="1" if job.get("operatorMode") else "0")
         if MAC:
             process = mac.launch(args, root, output, env)
         else:
@@ -528,6 +622,10 @@ def recheck(source, output):
     start = time.monotonic()
     source = source.resolve(strict=True)
     job = json.loads((source / "capture-job.json").read_text(encoding="utf-8-sig"))
+    if job.get("orderReplay"):
+        raise ValueError("Select one completed order stage directory for --recheck")
+    if job.get("replayWorld") == "shared" and not (source / "complete.txt").is_file():
+        raise ValueError("The replay stage did not finish its in-game checks")
     baseline = source
     if job.get("baseline"):
         baseline = (source / job["baseline"]).resolve(strict=True)
@@ -557,6 +655,11 @@ def recheck(source, output):
         (output / name).mkdir()
         for filename in ["frames.jsonl"] + [k + ".png" for k in ids]:
             shutil.copy2(folder / filename, output / name / filename)
+    for case in job["cases"]:
+        for path in order_evidence(source, case):
+            shutil.copy2(source / path, output / path)
+    if job.get("replayWorld") == "shared":
+        shutil.copy2(source / "complete.txt", output / "complete.txt")
     job.update(output=str(output), baseline=None, rechecked=True)
     for filename in ("impact.json", "selected-cases.json"):
         if (source / filename).is_file():
@@ -576,6 +679,9 @@ def main():
     parser.add_argument("--height", type=int, default=1280 if MAC else 1440)
     parser.add_argument("--single", action="store_true", help="Capture only the current build")
     parser.add_argument("--agent-plugin", type=Path, help="Also load a trusted local Agent.dll in the silent macOS --single sandbox")
+    parser.add_argument("--order-replay", action="store_true", help="Run Agent orders in manifest order in one loaded QA world")
+    parser.add_argument("--fast-order-waits", action="store_true", help="Allow 2x during observed Agent crafting waits in an order replay")
+    parser.add_argument("--operator", action="store_true", help="Open a local notebook operator session in a silent macOS --single sandbox")
     parser.add_argument("--assistant-loader", type=Path, help="Run the same dev loader as the local Agent test bundle")
     parser.add_argument("--sandbox-parent", type=Path, help="Temporary build and game copy directory on macOS")
     parser.add_argument("--scan", action="store_true", help="Record a six-day NPC trace with the current build")
@@ -601,13 +707,27 @@ def main():
     parser.add_argument("--report-lang", choices=["en", "ru"], default="en", help="Plan and report language (default: en)")
     parser.add_argument("--plan", action="store_true", help="Print selected cases without building or running Unity")
     parser.add_argument("--list", action="store_true", help="Show groups and case IDs")
-    parser.add_argument("--cases", type=Path, help="JSON array with id, screen, language, percent")
+    parser.add_argument("--cases", type=Path, action="append", help="JSON array with id, screen, language, percent. Repeat for ordered replay")
     parser.add_argument("--watch", action="store_true", help="Rebuild on source edits in the same game session")
     args = parser.parse_args()
     set_language(args.report_lang)
     if args.agent_plugin and (not MAC or not args.single or not args.agent_plugin.is_file() or
                               any((args.scan, args.mode, args.watch, args.audit, args.package, args.recheck))):
         parser.error("--agent-plugin requires a local DLL and a single macOS sandbox run")
+    if args.operator:
+        if not MAC or not args.single or not args.agent_plugin or len(args.save or []) != 1:
+            parser.error("--operator requires --single, a local --agent-plugin and one explicit copied --save on macOS")
+        if any((args.order_replay, args.fast_order_waits, args.cases, args.case, args.group, args.file, args.changed,
+                args.plan, args.list, args.export, args.opaque_hud, args.quick)):
+            parser.error("--operator has its own live notebook view and accepts no cases or state exports")
+        if not mac.is_copied_slot(args.save[0]):
+            parser.error("--operator needs a disposable copy of the slot outside the personal saves folders")
+    if args.order_replay and (not args.agent_plugin or not args.cases or args.list):
+        parser.error("--order-replay requires --single --agent-plugin and an explicit --cases manifest")
+    if args.fast_order_waits and not args.order_replay:
+        parser.error("--fast-order-waits requires --order-replay")
+    if len(args.cases or []) > 1 and not args.order_replay:
+        parser.error("Repeating --cases requires --order-replay")
     if args.assistant_loader and (not args.agent_plugin or not args.after or not args.assistant_loader.is_file()):
         parser.error("--assistant-loader needs a trusted local loader, --agent-plugin and --after")
     if args.sandbox_parent and (not MAC or not args.sandbox_parent.is_dir()):
@@ -617,7 +737,7 @@ def main():
             parser.error("--package runs a standalone comparison of the packaged binaries with themselves")
         args.verify_repeat = args.export = args.strict = True
     review = screen_map.REPO / "review"
-    if not (args.plan or args.list):
+    if not (args.plan or args.list or args.operator):
         try:
             from PIL import Image, ImageChops
         except ImportError:
@@ -692,7 +812,9 @@ def main():
                 print(tr("The first run also performs a full audit to build the index."))
             print(screen_map.reminders(args.selection) if args.selection else ", ".join(c["id"] for c in cases))
             return
-        if not args.watch and not args.mode:
+        if args.operator:
+            args.scenarios, args.selection = [], None
+        elif not args.watch and not args.mode:
             args.scenarios = read_cases(args, load_index(args) if args.changed else None)
     except (ValueError, KeyError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
@@ -706,7 +828,7 @@ def main():
             parser.error(f"Missing QA slot pair near {save}. Provide --save")
     args.output = args.output or review / (time.strftime("ui-%Y%m%d-%H%M%S-") + str(os.getpid()))
     output = args.output.resolve()
-    output.mkdir(parents=True, exist_ok=False)
+    output.mkdir(mode=0o700 if args.operator else 0o777, parents=True, exist_ok=False)
     temp = (args.sandbox_parent or screen_map.REPO / ".cache") if MAC else None
     if temp:
         temp.mkdir(exist_ok=True)
@@ -718,7 +840,8 @@ def main():
             if not monitor(args, output) and args.strict:
                 raise SystemExit(2)
             return
-        describe(args, args.scenarios)
+        if not args.operator:
+            describe(args, args.scenarios)
         if args.package:
             sys.path.insert(0, str(HERE.parents[2] / "scripts"))
             import release
@@ -738,7 +861,7 @@ def main():
         if not args.single and not args.before:
             args.before = build_before(args, Path(builds) / "baseline")
         if not args.after:
-            args.after = rebuild(args.repo, args.game)
+            args.after = mac.rebuild(args.repo, args.game, Path(builds) / "operator-runtime") if args.operator else rebuild(args.repo, args.game)
         for index, save in enumerate(saves, 1):
             start = time.monotonic()
             args.save = save
@@ -749,7 +872,7 @@ def main():
             with session(args, target, start):
                 passed = passed and args.passed
             runs.append((save, target))
-    if len(runs) > 1 and not args.scan:
+    if len(runs) > 1 and not (args.scan or args.order_replay):
         print(save_comparison(output, runs), flush=True)
     if args.strict and not passed:
         raise SystemExit(2)

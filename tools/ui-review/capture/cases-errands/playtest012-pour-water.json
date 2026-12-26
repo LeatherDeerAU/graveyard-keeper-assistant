@@ -1,0 +1,33 @@
+[
+  {
+    "id": "012-pour-water-and-deliver",
+    "screen": "recipe-craft",
+    "language": "ru",
+    "percent": 100,
+    "windowWidth": 760,
+    "item": "water",
+    "agentErrand": {
+      "source": 0,
+      "destination": 3437,
+      "lines": [
+        {
+          "item": "water",
+          "amount": 15,
+          "reserve": 0
+        }
+      ],
+      "outcome": "done",
+      "allowCraft": true,
+      "repeat": true,
+      "bag": {
+        "water": 5,
+        "pail_water": -1
+      },
+      "chests": {
+        "3437": {
+          "water": 15
+        }
+      }
+    }
+  }
+]

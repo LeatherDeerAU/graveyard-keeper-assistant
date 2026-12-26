@@ -1,0 +1,36 @@
+[
+  {
+    "id": "008-approach-gerry-with-beer",
+    "screen": "stock-items",
+    "language": "ru",
+    "percent": 100,
+    "windowWidth": 760,
+    "item": "cup_beer:1",
+    "query": "пиво",
+    "agentErrand": {
+      "source": 3435,
+      "destination": 0,
+      "lines": [
+        {
+          "item": "cup_beer:1",
+          "amount": 1,
+          "reserve": 0
+        }
+      ],
+      "approach": {
+        "kind": "npc",
+        "key": "crafting_skull_3",
+        "uid": 3836
+      },
+      "outcome": "done",
+      "bag": {
+        "cup_beer:1": 0
+      },
+      "chests": {
+        "3435": {
+          "cup_beer:1": 0
+        }
+      }
+    }
+  }
+]

@@ -30,7 +30,11 @@ Start in [src/](../src). Find the rule you want to change, then follow the data 
 
 `AgentCraftClient` resolves the in-process delegate `local.keeper.agent.craft.v1` from the current AppDomain. Both sides check the current save object. Agent builds the plan on the game thread. The notebook submits a recipe, mode, amount, batch yield and optional reserve. Only a separate command carrying the reviewed ID can start preparation or execution. A status poll can reattach after a runtime reload. It never submits a recipe. A save change discards the client state.
 
-The notebook publishes its key and visibility while loaded. With the default key, Agent moves its panel to F5 and hides it while the notebook is open. F9 stops active work. Assistant also works without Agent. The loader contract and save format are unchanged.
+The notebook publishes its key and visibility while loaded. With the default key, Agent moves its panel to F5 and hides it while the notebook is open. F9 stops active work. Assistant also works without Agent. The loader contract is unchanged.
+
+Stock, Recipes and Quests open the same draft in `RecipesPanel.Errands`. `ErrandStockContext` reads stock by chest identity. The runtime exposes controls based on Agent capabilities. Stock counts help the player choose an origin. Only a newly confirmed quote for the same save object can authorize movement.
+
+The optional `errandKits` field in the companion plan document stores names, lines, quantities and places. Reopening a kit requires a new quote. Gathering and crafting permissions, execution progress and receipts stay out of the file. `RecipesPanel.Receipts` displays the Agent response. Preserve the difference between an unknown balance and a confirmed zero. See [order replay](../tools/ui-review/capture/ORDER_REPLAY.md) and [notebook operator](../tools/ui-review/capture/NOTEBOOK_OPERATOR.md) for runtime checks.
 
 ## Change boundaries
 

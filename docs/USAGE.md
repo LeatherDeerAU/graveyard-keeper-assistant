@@ -21,9 +21,9 @@ In **Sell**, compare payouts for the selected quantity and quality. Coins under 
 
 ## Delegate a recipe with Keeper Agent
 
-The local integration build adds **Delegate** to supported recipes when Keeper Agent is loaded. On the default keys **F8** opens the notebook and **F5** opens the separate Agent panel. With Assistant alone the recipe and goal controls stay as before.
+The experimental `codex/assistant-integration` branch adds **Order** to supported recipes when [Keeper Agent](https://sourcecraft.dev/cptmactavish208/keeper-agent) is loaded from `main`. On the default keys **F8** opens the notebook and **F5** opens the separate Agent panel. With Assistant alone the recipe and goal controls stay as before.
 
-1. Open **Recipes → Craft** and select a method. Use **Delegate** for a one-off order. **+ Goal** still tracks a goal.
+1. Open **Recipes → Craft** and select a method. Use **Order** for a one-off order. **+ Goal** still tracks a goal.
 2. Choose **Have** to count existing stock or **Craft more** to make a new batch. Check the actual yield. **Keep in reserve** protects a minimum quantity of one ingredient. Click its name to switch ingredients.
 3. Choose **Preview plan**. The character stays put. Review stations, materials and fuel. This build makes no purchases.
 4. Choose **Prepare only** to stop before the last recipe, when preparation is needed. **Run order** includes the last recipe. The result appears after the game confirms the output in the bag.
@@ -31,6 +31,18 @@ The local integration build adds **Delegate** to supported recipes when Keeper A
 If an ingredient is in a chest, open that chest once after loading the save. Close it and preview the plan again. Agent can then list the chest as a source and collect the ingredient after you confirm.
 
 Use **Stop** or **F9** to take over. **Resume** checks what is left. If a cycle has already started, follow the message at the station before resuming. **Cancel order** requires confirmation and leaves completed actions in place. Return from recipe search with **Open order**. **New order** opens an editable draft.
+
+## Moving supplies
+
+On this branch with Agent, open **Stock** or a recipe card and choose **Deliver**. To carry five baked apples, choose **Collect into bag**, select a chest and set **Bring up to** to **5**. If you already carry one, the plan collects four. To fill a particular chest, choose **Restock a chest**. Check its name, location and contents. In the second column, set the minimum that must stay at the source.
+
+1. Add any other items you need together. **Save kit** stores these choices for this save. Open **Kits** to use them again.
+2. Choose **Preview plan**. If supplies run short, check the available options. Gathering and crafting each require permission and a new preview. Extra items from a batch stay in your bag.
+3. Review quantities and choose **Run errand**. **Edit errand** returns to the draft. The next preview checks live stock again. Kits do not store permission to gather or craft.
+
+Use **Approach after collecting** to reach a known character or blueprint desk. You start the conversation, choose replies and place buildings. Some quests offer **Collect for quest**. In a craft order, **For a quest** can reserve an ingredient when the notebook knows the required item and amount.
+
+For the kitchen garden, open **Recipes → Garden**, choose a chest for the harvest and review the seed costs. **Harvest and resow** only covers ripe beds on your own plot. If you run out of seeds, the harvested crops stay in your bag. Bring the missing seeds and choose **Resume**.
 
 ## Goals and overlay
 
@@ -68,7 +80,7 @@ In settings and bug reports, Tab and LB/RB move between options. Text entry requ
 - Open village house storage once per save. After updating, reopen unnamed containers there. Wait a second and check the quality filter.
 - Stock can miss items on the ground, deep inside bags or waiting at a machine's output. A chest shows the bag itself, while a linked workstation may count its contents. Shared storage mods can extend access beyond what you see.
 - Some quests only have a journal entry. Dialogue history depends on your progress.
-- Plans, chest names and markers belong to a world. Display settings apply across saves. You still move items and turn in quests yourself.
+- Plans, chest names and markers belong to a world. Display settings apply across saves. With Assistant alone you move items yourself. With Agent you can confirm a delivery. You always turn in quests yourself.
 
 ## Report a bug
 

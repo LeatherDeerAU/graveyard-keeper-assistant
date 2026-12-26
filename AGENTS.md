@@ -1,5 +1,9 @@
 # Keeper Assistant
 
+## Integration branch
+
+On `codex/assistant-integration`, read the [branch note](README.md) first. The notebook builds the request. [Keeper Agent](https://sourcecraft.dev/cptmactavish208/keeper-agent) on `main` owns execution and records the KA-16 and KA-23 playtests in `docs/ASSISTANT_ORDERS.ru.md` and `research/playtests/015/`. Keep the stock notebook usable without Agent. Resume this experiment when the owner brings a gameplay scenario or requests a test. An order replay exercises Unity handlers. It does not establish that a player found the controls or completed a DLC quest.
+
 ## Before editing
 
 Find the [feature owner](docs/ARCHITECTURE.md#find-a-feature) and select checks by task.

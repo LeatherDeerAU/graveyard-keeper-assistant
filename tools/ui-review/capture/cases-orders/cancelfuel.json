@@ -1,0 +1,18 @@
+[
+  {
+    "id": "cancelfuel",
+    "screen": "recipe-craft",
+    "language": "ru",
+    "percent": 150,
+    "item": "snack:baked_apple",
+    "quantity": 5,
+    "agentRecipe": "baked_apple",
+    "agentOrder": "cancel",
+    "agentExpect": {
+      "snack:baked_apple": 0,
+      "stick": -10,
+      "fruit:apple_red_crop": 0
+    },
+    "agentStopAfter": "stick"
+  }
+]

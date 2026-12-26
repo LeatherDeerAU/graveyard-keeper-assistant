@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.IO;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Reflection;
 using BepInEx;
@@ -58,6 +59,8 @@ public sealed class CaptureCase
     public float scroll, windowWidth = 740, windowHeight = 620;
     public string goalMode, compare, buildZone, experiment;
     public string agentOrder, agentRecipe, agentStopAfter, agentStoreBefore;
+    public AgentErrandCase agentErrand;
+    public AgentGardenCase agentGarden;
     public int agentReserve;
     public Dictionary<string, int> agentExpect;
     public bool markStation;
@@ -69,6 +72,8 @@ public sealed class CaptureCase
 public interface INotebookCapture
 {
     void Refresh();
+    void Hide();
+    object OpenOperatorView(CaptureCase scenario);
     bool Ready(string language);
     void Open(CaptureCase scenario);
     bool Painted(CaptureCase scenario);
@@ -100,6 +105,10 @@ public sealed class CapturePlugin : BaseUnityPlugin
         public int height { get; set; }
         public int probes { get; set; }
         public bool scan { get; set; }
+        public bool orderReplay { get; set; }
+        public bool orderSpeed { get; set; }
+        public bool operatorMode { get; set; }
+        public string operatorLanguage { get; set; }
         public string output { get; set; }
         public Pass[] passes { get; set; }
         public CaptureCase[] cases { get; set; }
@@ -110,6 +119,7 @@ public sealed class CapturePlugin : BaseUnityPlugin
     readonly Dictionary<string, Assembly> drivers = new Dictionary<string, Assembly>();
     Job job;
     string phase;
+    string replayStage;
     Vector2 slotOrigin;
     const BindingFlags Fields = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
 
@@ -120,6 +130,11 @@ public sealed class CapturePlugin : BaseUnityPlugin
         job = JsonConvert.DeserializeObject<Job>(File.ReadAllText(path));
         width = job.width;
         height = job.height;
+        if (job.operatorMode && (Application.platform != RuntimePlatform.OSXPlayer || job.orderReplay || job.orderSpeed ||
+            job.scan || job.embedded || job.passes.Length != 1 || job.cases.Length != 0 ||
+            Environment.GetEnvironmentVariable("KEEPER_CAPTURE_OPERATOR") != "1" ||
+            Environment.GetEnvironmentVariable("KEEPER_CAPTURE_WATCH") != "0"))
+            throw new InvalidOperationException("Notebook operator requires a separate silent macOS sandbox session");
         fixture = Path.Combine(Paths.GameRootPath, "fixture") + Path.DirectorySeparatorChar;
         if (!File.Exists(Path.Combine(fixture, "25.dat"))) throw new FileNotFoundException("Missing QA save");
         // Mute the QA player only. Keep the audio timeline running for game callbacks.
@@ -207,7 +222,14 @@ public sealed class CapturePlugin : BaseUnityPlugin
             }
             catch (Exception ex)
             {
-                File.WriteAllText(Path.Combine(job.output, "failure.txt"), phase + Environment.NewLine + ex);
+                string failure = phase + Environment.NewLine + ex;
+                if (job.orderReplay || job.operatorMode)
+                {
+                    Time.timeScale = 1f;
+                    ButtonProbe.Finish();
+                    if (replayStage != null) File.WriteAllText(Path.Combine(replayStage, "failure.txt"), failure);
+                }
+                File.WriteAllText(Path.Combine(job.output, "failure.txt"), failure);
                 break;
             }
             yield return wait;
@@ -219,6 +241,54 @@ public sealed class CapturePlugin : BaseUnityPlugin
     {
         phase = name;
         Logger.LogInfo(name);
+    }
+
+    // Keep an independent record of the item and container types behind each
+    // review. A failed stage can be diagnosed without opening another game.
+    static void WriteOrderFacts(string output)
+    {
+        var items = new List<object>();
+        foreach (var item in GameBalance.me.items_data)
+        {
+            if (item == null || string.IsNullOrEmpty(item.id)) continue;
+            object conversion = null;
+            if (item.drop_on_use != null && item.drop_on_use.Count > 0)
+                conversion = new { item.can_be_used, item.autouse, item.stay_on_use,
+                    stats = item.params_on_use == null ? null : item.params_on_use.Types.Select(t => t.ToString()).ToArray(),
+                    effects = item.on_use_expressions == null ? 0 : item.on_use_expressions.Count,
+                    outputs = item.drop_on_use.Where(x => x != null).Select(x => new { x.id, x.value, x.is_multiquality,
+                        min = x.min_value == null ? null : x.min_value.GetRawExpressionString(),
+                        max = x.max_value == null ? null : x.max_value.GetRawExpressionString(),
+                        self = x.self_chance == null ? null : x.self_chance.GetRawExpressionString(),
+                        common = x.common_chance == null ? null : x.common_chance.GetRawExpressionString() }).ToArray() };
+            items.Add(new { item.id, type = item.type.ToString(), item.is_bag, item.is_tool, item.has_durability,
+                item.player_cant_throw_out, item.stack_count, conversion });
+        }
+        var destinations = new List<object>();
+        foreach (var obj in WorldMap.objs)
+        {
+            if (obj == null || obj.obj_def == null || obj.is_removed || obj.is_dead) continue;
+            var def = obj.obj_def;
+            if (!def.open_in_multiinventory && def.interaction_type != ObjectDefinition.InteractionType.Builder &&
+                    !def.IsNPC() && !obj.obj_id.StartsWith("garden_", StringComparison.Ordinal)) continue;
+            destinations.Add(new { uid = obj.unique_id, id = obj.obj_id, kind = def.interaction_type.ToString(),
+                def.npc_alias, def.open_in_multiinventory, obj.custom_tag, zone = obj.GetMyWorldZoneId(),
+                seedQuality = obj.obj_id.StartsWith("garden_", StringComparison.Ordinal) ? (float?)obj.GetParam("seed_qual") : null,
+                active = obj.isActiveAndEnabled, disabled = obj.IsDisabled() });
+        }
+        var gardens = GameBalance.me.objs_data.Where(d => d != null && !string.IsNullOrEmpty(d.id) &&
+            d.id.StartsWith("garden_", StringComparison.Ordinal) && d.id.EndsWith("_ready", StringComparison.Ordinal))
+            .Select(d => new { d.id, drops = d.drop_items == null ? null : d.drop_items.Where(x => x != null)
+                .Select(x => new { x.id, x.is_multiquality, x.multiquality_items }).ToArray() }).ToArray();
+        var planting = GameBalance.me.craft_data.Where(c => c != null && !string.IsNullOrEmpty(c.id) &&
+            c.id.StartsWith("garden_", StringComparison.Ordinal) &&
+            (c.id.Contains("_planting_") || c.id.EndsWith("_growing", StringComparison.Ordinal)))
+            .Select(c => new { c.id, c.craft_in, c.change_wgo, c.craft_after_finish, c.is_auto,
+                visible = MainGame.me.save.IsCraftVisible(c),
+                seedSet = c.output_set_res_wgo.Types.Contains("seed_qual") ? (float?)c.output_set_res_wgo.Get("seed_qual") : null,
+                seedAdd = c.output_res_wgo.Types.Contains("seed_qual") ? (float?)c.output_res_wgo.Get("seed_qual") : null,
+                needs = c.needs.Select(i => new { i.id, i.value, i.is_multiquality, i.definition.quality }).ToArray() }).ToArray();
+        File.WriteAllText(Path.Combine(output, "order-facts.json"), JsonConvert.SerializeObject(new { items, destinations, gardens, planting }));
     }
 
     static void CheckDeadline(float start, float seconds = 45f)
@@ -245,8 +315,12 @@ public sealed class CapturePlugin : BaseUnityPlugin
         while (!MainGame.game_started || MainGame.game_starting || MainGame.me.player == null || LoadingGUI.is_shown)
         { CheckDeadline(start, timeout); yield return null; }
         if (MainGame.me.save_slot.filename_no_extension != "25") throw new InvalidOperationException("Unexpected save slot");
-        if (job.cases.Length == 1 && job.cases[0].agentOrder != null)
+        if (job.orderReplay) WriteOrderFacts(job.output);
+        if (job.operatorMode || job.orderReplay || job.cases.Length == 1 &&
+            (job.cases[0].agentOrder != null || job.cases[0].agentErrand != null || job.cases[0].agentGarden != null))
             AgentOrderCapture.Install(job.passes.Length);
+        if (job.orderSpeed && !job.orderReplay)
+            throw new InvalidOperationException("Fast waits require an order replay");
         // Freeze the world while Update, OnGUI and the real-time collector continue.
         Screen.SetResolution(width, height, false);
         Begin("Size capture window " + Screen.width + "x" + Screen.height + " -> " + width + "x" + height);
@@ -258,7 +332,7 @@ public sealed class CapturePlugin : BaseUnityPlugin
             yield return null;
         }
         Time.timeScale = 0;
-        if (job.cases.Length == 1 && job.cases[0].agentStoreBefore != null)
+        if (!job.orderReplay && job.cases.Length == 1 && job.cases[0].agentStoreBefore != null)
         {
             AgentOrderCapture.Install(job.passes.Length);
             orderChest = new OrderChestSetup(job.cases[0], job.output);
@@ -268,9 +342,26 @@ public sealed class CapturePlugin : BaseUnityPlugin
         slotOrigin = MainGame.me.player.pos;
         var loader = Chainloader.PluginInfos["local.keeper.loader"].Instance;
         string root = Path.Combine(Paths.BepInExRootPath, "KeeperAssistant");
+        if (job.operatorMode)
+        {
+            var monitor = CaptureOperator(loader, root);
+            try { while (monitor.MoveNext()) yield return monitor.Current; }
+            finally { ((IDisposable)monitor).Dispose(); }
+            File.WriteAllText(Path.Combine(job.output, "complete.txt"), "OK");
+            yield break;
+        }
+        if (job.orderReplay)
+        {
+            var replay = CaptureOrders(loader, root);
+            try { while (replay.MoveNext()) yield return replay.Current; }
+            finally { ((IDisposable)replay).Dispose(); }
+            Time.timeScale = 1f;
+            File.WriteAllText(Path.Combine(job.output, "complete.txt"), "OK");
+            yield break;
+        }
         while (true)
         {
-            var batch = CaptureBatch(loader, root);
+            var batch = CaptureBatch(job, loader, root);
             while (batch.MoveNext()) yield return batch.Current;
             File.WriteAllText(Path.Combine(job.output, "complete.txt"), "OK");
             if (Environment.GetEnvironmentVariable("KEEPER_CAPTURE_WATCH") != "1") yield break;
@@ -294,7 +385,108 @@ public sealed class CapturePlugin : BaseUnityPlugin
         }
     }
 
-    IEnumerator CaptureBatch(BaseUnityPlugin loader, string root)
+    void VerifyReplayWorld(object initialSave)
+    {
+        if (!MainGame.game_started || MainGame.game_starting || MainGame.me.player == null || LoadingGUI.is_shown ||
+            !ReferenceEquals(initialSave, MainGame.me.save) || MainGame.me.save_slot.filename_no_extension != "25" ||
+            !Path.GetFullPath(PlatformSpecific.GetSaveFolder()).Equals(fixture, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("The order replay left the loaded QA world");
+    }
+
+    IEnumerator CaptureOperator(BaseUnityPlugin loader, string root)
+    {
+        Begin("Open the QA notebook for the operator");
+        var initialSave = MainGame.me.save;
+        VerifyReplayWorld(initialSave);
+        var pass = job.passes[0];
+        var field = loader.GetType().GetField("current", Fields);
+        object entry;
+        float start = Time.realtimeSinceStartup;
+        while (true)
+        {
+            var current = field.GetValue(loader);
+            if (current != null && (string)current.GetType().GetField("sha256").GetValue(current) == pass.sha256)
+            {
+                entry = current.GetType().GetField("instance").GetValue(current);
+                break;
+            }
+            CheckDeadline(start);
+            yield return null;
+        }
+        var driver = LoadDriver(pass, root, entry);
+        string language = job.operatorLanguage ?? GameSettings.GetCurrentLanguage();
+        if (language != GameSettings.GetCurrentLanguage())
+        {
+            GameSettings.me.language = language;
+            GameSettings.me.ApplyLanguageChange();
+            MainGame.me.player_component.UpdateZone();
+            driver.Refresh();
+        }
+        while (!driver.Ready(language)) { CheckDeadline(start); yield return null; }
+        var scenario = new CaptureCase { id = "operator", screen = "recipes-catalog", language = language };
+        object window = driver.OpenOperatorView(scenario);
+        var frame = new WaitForEndOfFrame();
+        yield return frame;
+        yield return frame;
+        var capture = new NotebookOperator(driver, window, job.output, Paths.GameRootPath,
+            delegate { VerifyReplayWorld(initialSave); }).Run();
+        try { while (capture.MoveNext()) yield return capture.Current; }
+        finally { ((IDisposable)capture).Dispose(); }
+    }
+
+    INotebookCapture LoadDriver(Pass pass, string root, object entry)
+    {
+        Assembly assembly;
+        if (!drivers.TryGetValue(pass.driver, out assembly))
+            drivers.Add(pass.driver, assembly = Assembly.Load(File.ReadAllBytes(Path.Combine(root, pass.driver))));
+        return (INotebookCapture)Activator.CreateInstance(assembly.GetType("NotebookCapture", true), entry);
+    }
+
+    IEnumerator CaptureOrders(BaseUnityPlugin loader, string root)
+    {
+        var initialSave = MainGame.me.save;
+        var stop = Path.Combine(Paths.GameRootPath, "stop");
+        for (int i = 0; i < job.cases.Length; i++)
+        {
+            var scenario = job.cases[i];
+            if (string.IsNullOrEmpty(scenario.agentOrder) && scenario.agentErrand == null && scenario.agentGarden == null ||
+                !System.Text.RegularExpressions.Regex.IsMatch(scenario.id, @"\A[a-z0-9][a-z0-9-]*\z"))
+                throw new InvalidDataException("Invalid Agent order replay entry");
+            var name = (i + 1).ToString("D2", System.Globalization.CultureInfo.InvariantCulture) + "-" + scenario.id;
+            replayStage = Path.Combine(job.output, name);
+            Begin("Replay " + name);
+            File.WriteAllText(Path.Combine(replayStage, "started.txt"), "OK");
+            VerifyReplayWorld(initialSave);
+            slotOrigin = MainGame.me.player.pos;
+            var stage = new Job { output = replayStage, passes = job.passes, cases = new[] { scenario },
+                orderReplay = true, orderSpeed = job.orderSpeed };
+            var capture = CaptureBatch(stage, loader, root);
+            float start = Time.realtimeSinceStartup;
+            float nextStopCheck = start;
+            try
+            {
+                while (capture.MoveNext())
+                {
+                    CheckDeadline(start, 245f);
+                    if (Time.realtimeSinceStartup >= nextStopCheck)
+                    {
+                        if (File.Exists(stop)) throw new OperationCanceledException("Order replay stopped");
+                        nextStopCheck = Time.realtimeSinceStartup + .25f;
+                    }
+                    yield return capture.Current;
+                }
+            }
+            finally { ((IDisposable)capture).Dispose(); }
+            VerifyReplayWorld(initialSave);
+            var elapsed = (Time.realtimeSinceStartup - start).ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+            var complete = Path.Combine(replayStage, "complete.txt");
+            File.WriteAllText(complete + ".tmp", elapsed);
+            File.Move(complete + ".tmp", complete);
+            replayStage = null;
+        }
+    }
+
+    IEnumerator CaptureBatch(Job job, BaseUnityPlugin loader, string root)
     {
         // Compare every pass before moving again. TeleportWithFade briefly unpauses the
         // world. An NPC may leave between repeats even within the same day and phase.
@@ -306,13 +498,14 @@ public sealed class CapturePlugin : BaseUnityPlugin
                 job.cases[end].phase == job.cases[first].phase &&
                 (job.passes.Length == 1 || job.cases[end].location == null ||
                     job.cases[end].location == job.cases[first].location)) end++;
-            var stage = CaptureStage(loader, root, first, end, elapsed);
-            while (stage.MoveNext()) yield return stage.Current;
+            var stage = CaptureStage(job, loader, root, first, end, elapsed);
+            try { while (stage.MoveNext()) yield return stage.Current; }
+            finally { ((IDisposable)stage).Dispose(); }
             first = end;
         }
     }
 
-    IEnumerator CaptureStage(BaseUnityPlugin loader, string root, int first, int end, Dictionary<string, float> elapsed)
+    IEnumerator CaptureStage(Job job, BaseUnityPlugin loader, string root, int first, int end, Dictionary<string, float> elapsed)
     {
         Vector2 origin = first == 0 ? slotOrigin : MainGame.me.player.pos;
         Vector2? arrival = null;
@@ -325,7 +518,7 @@ public sealed class CapturePlugin : BaseUnityPlugin
                 if (File.Exists(marker) || Directory.Exists(Path.Combine(root, "runtime")))
                     throw new InvalidOperationException("Development files present in release test");
             }
-            else
+            else if (!job.orderReplay)
             {
                 File.WriteAllText(marker + ".next", pass.revision + " " + pass.sha256);
                 File.Replace(marker + ".next", marker, null);
@@ -350,10 +543,7 @@ public sealed class CapturePlugin : BaseUnityPlugin
                 while (scan.MoveNext()) yield return scan.Current;
                 yield break;
             }
-            Assembly assembly;
-            if (!drivers.TryGetValue(pass.driver, out assembly))
-                drivers.Add(pass.driver, assembly = Assembly.Load(File.ReadAllBytes(Path.Combine(root, pass.driver))));
-            var driver = (INotebookCapture)Activator.CreateInstance(assembly.GetType("NotebookCapture", true), entry);
+            var driver = LoadDriver(pass, root, entry);
             var trace = entry.GetType().Assembly.GetType("KeeperQaTrace");
             var hits = trace == null ? null : trace.GetField("Hits");
             var directory = Directory.CreateDirectory(Path.Combine(job.output, pass.name)).FullName;
@@ -369,6 +559,15 @@ public sealed class CapturePlugin : BaseUnityPlugin
                 Begin(pass.name + "/" + scenario.id);
                 var close = WorldLocation.Move(null);
                 while (close.MoveNext()) yield return close.Current;
+                var chest = orderChest;
+                if (job.orderReplay && scenario.agentStoreBefore != null)
+                {
+                    driver.Hide();
+                    yield return null;
+                    chest = new OrderChestSetup(scenario, job.output);
+                    var move = chest.Store();
+                    while (move.MoveNext()) yield return move.Current;
+                }
                 if (i == first && pass == job.passes[0] && (scenario.weekday >= 0 || !string.IsNullOrEmpty(scenario.phase)))
                 {
                     var clock = WorldClock.Run(directory, null, scenario.weekday, scenario.phase);
@@ -395,7 +594,7 @@ public sealed class CapturePlugin : BaseUnityPlugin
                     GameSettings.me.ApplyLanguageChange();
                     MainGame.me.player_component.UpdateZone();
                 }
-                if (languageChanged || restorePosition || scenario.location != null || scenario.weekday >= 0 || scenario.phase != null)
+                if (job.orderReplay || languageChanged || restorePosition || scenario.location != null || scenario.weekday >= 0 || scenario.phase != null)
                 {
                     driver.Refresh();
                     yield return null;
@@ -479,11 +678,26 @@ public sealed class CapturePlugin : BaseUnityPlugin
                 finally { Destroy(texture); }
                 try
                 {
-                    if (scenario.agentOrder != null)
+                    IEnumerator order = null;
+                    if (scenario.agentGarden != null)
+                    {
+                        Begin("Exercise Assistant garden " + scenario.id);
+                        order = new AgentErrandCapture(driver, scenario, directory).RunGarden();
+                    }
+                    else if (scenario.agentErrand != null)
+                    {
+                        Begin("Exercise Assistant errand " + scenario.id);
+                        order = new AgentErrandCapture(driver, scenario, directory).Run();
+                    }
+                    else if (scenario.agentOrder != null)
                     {
                         Begin("Exercise Assistant order " + scenario.id);
-                        var order = new AgentOrderCapture(driver, scenario, directory, orderChest).Run();
-                        while (order.MoveNext()) yield return order.Current;
+                        order = new AgentOrderCapture(driver, scenario, directory, chest).Run(job.orderSpeed);
+                    }
+                    if (order != null)
+                    {
+                        try { while (order.MoveNext()) yield return order.Current; }
+                        finally { ((IDisposable)order).Dispose(); }
                     }
                 }
                 finally { driver.Restore(); }

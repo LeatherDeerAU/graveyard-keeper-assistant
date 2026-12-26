@@ -129,13 +129,104 @@ def expand_cases(cases):
             yield dict(case, steps=actions)
 
 
+def validate_errand(case):
+    errand = case["agentErrand"]
+    fields(errand, "source destination lines outcome reason repeat save bag chests allowCraft allowMine approach interrupt", "agentErrand")
+    require(case["screen"] in ("recipe-craft", "stock-items") and
+            not (set(case) & {"agentOrder", "agentRecipe", "agentReserve", "agentExpect", "agentStopAfter", "agentStoreBefore",
+                              "fixture", "steps", "pinDraft", "pinGoal", "location", "weekday", "phase",
+                              "experiment", "buildZone", "hideWindow", "markStation", "scroll", "markStorage"}),
+            "Use an unmodified recipe or stock card for the errand")
+    source, destination = errand.get("source"), errand.get("destination")
+    require(all(type(uid) is int and 0 <= uid <= 9223372036854775807 for uid in (source, destination)) and
+            source != destination, "Use distinct source and destination UIDs (0 is the bag)")
+    lines = errand.get("lines")
+    require(isinstance(lines, list) and 1 <= len(lines) <= 12, "Use 1 to 12 errand lines")
+    items = set()
+    for line in lines:
+        fields(line, "item amount reserve", "errand line")
+        item = line.get("item")
+        require(text(item) and item not in items, "Use a unique item ID per errand line")
+        require(type(line.get("amount")) is int and 1 <= line["amount"] <= 999 and
+                type(line.get("reserve")) is int and 0 <= line["reserve"] <= 999, "Invalid errand target or reserve")
+        items.add(item)
+    require(case.get("item") == lines[0]["item"], "Open the card for the first errand line")
+    outcome = errand.get("outcome")
+    require(outcome in ("done", "refused", "cancelled") and (outcome != "refused" or text(errand.get("reason"))),
+            "Set an errand outcome and give the reason for a refusal")
+    require("reason" not in errand or outcome == "refused", "A completed errand has no refusal reason")
+    approach = errand.get("approach")
+    if approach is not None:
+        fields(approach, "kind key uid", "errand approach")
+        require(destination == 0 and outcome == "done" and approach.get("kind") in ("npc", "builder") and
+                text(approach.get("key")) and type(approach.get("uid")) is int and 0 < approach["uid"] <= 9223372036854775807,
+                "A follow-up approach needs a known target key and world UID after collecting")
+    require("repeat" not in errand or type(errand["repeat"]) is bool and outcome == "done" and
+            (not errand["repeat"] or approach is None), "A zero-movement repeat requires a completed transfer without a follow-up")
+    require("save" not in errand or text(errand["save"]) and len(errand["save"]) <= 48,
+            "Use a kit name from 1 to 48 characters")
+    allow_craft = errand.get("allowCraft", False)
+    allow_mine = errand.get("allowMine", False)
+    interrupt = errand.get("interrupt")
+    require(interrupt in (None, "resume", "cancel") and (outcome == "cancelled") == (interrupt == "cancel") and
+            (interrupt is None or outcome in ("done", "cancelled") and destination > 0 and not allow_craft and not allow_mine),
+            "Pause and then resume or cancel a delivery before its first transfer")
+    require(type(allow_craft) is bool and (not allow_craft or outcome == "done"), "Craft permission requires a completion case")
+    require(type(allow_mine) is bool and (not allow_mine or outcome == "done" and not allow_craft),
+            "Mining permission requires a completion case with its own audited yield")
+    chests = errand.get("chests")
+    require(isinstance(chests, dict) and set(chests) == {str(uid) for uid in (source, destination) if uid},
+            "Give expected changes for each selected chest UID")
+    bag = errand.get("bag")
+    require(isinstance(bag, dict) and items <= set(bag) and (allow_craft or items == set(bag)) and
+            all(isinstance(balance, dict) and set(balance) == items for balance in chests.values()),
+            "Give a signed change for every item and location, including zero")
+    balances = [bag, *chests.values()]
+    require(all(all(text(key) and type(delta) is int and abs(delta) <= 999 for key, delta in balance.items())
+                for balance in balances), "Errand changes must be signed integer counts")
+    net = {item: sum(balance[item] for balance in balances) for item in items}
+    if allow_craft or allow_mine:
+        target = bag if destination == 0 else chests[str(destination)]
+        require(any(net.values()) and all(delta >= 0 for delta in net.values()) and any(target[item] > 0 for item in items) and
+                all(target[item] >= 0 for item in items) and all(bag[key] < 0 for key in bag.keys() - items),
+                "A production errand gives expected products and spent bag inputs")
+    else:
+        require(not any(net.values()), "A transfer must conserve each item across the bag and selected chests")
+    if outcome in ("refused", "cancelled"):
+        require(not any(delta for balance in balances for delta in balance.values()),
+                "A refusal or cancellation before transfer cannot move stock")
+    elif not (allow_craft or allow_mine):
+        target = bag if destination == 0 else chests[str(destination)]
+        origin = bag if source == 0 else chests[str(source)]
+        require((any(target.values()) or approach is not None) and
+                all(delta >= 0 and origin[item] == -delta for item, delta in target.items()),
+                "A completed errand moves stock from source to destination")
+
+
+def validate_garden(case):
+    garden = case["agentGarden"]
+    fields(garden, "destination outcome reason", "agentGarden")
+    require(case["screen"] == "recipes-catalog" and not (set(case) & {
+        "agentErrand", "agentOrder", "agentRecipe", "agentReserve", "agentExpect", "agentStopAfter", "agentStoreBefore",
+        "fixture", "steps", "pinDraft", "pinGoal", "location", "dayOffset", "weekday", "phase", "experiment",
+        "buildZone", "hideWindow", "markStation", "scroll", "markStorage"}), "Open the garden from the unmodified recipe catalogue")
+    require(type(garden.get("destination")) is int and 0 < garden["destination"] <= 9223372036854775807,
+            "Select the garden delivery chest by UID")
+    require((garden.get("outcome"), garden.get("reason")) in
+            (("done", None), ("refused", "no_ripe_plots"), ("stopped", "missing_seed")), "Unexpected garden outcome or reason")
+
+
 def validate_state(case):
     fields(case, "id screen language percent title dayOffset weekday quantity location phase item filter questId "
            "storage expandItem npc query expandFinder expandDialogue showHud hideWindow worldLabels pinDraft "
            "markStorage scroll windowWidth windowHeight pinGoal opaqueHud compare goalMode fixture steps buildZone markStation experiment "
-           "agentOrder agentRecipe agentReserve agentExpect agentStopAfter agentStoreBefore", "case")
+           "agentOrder agentRecipe agentReserve agentExpect agentStopAfter agentStoreBefore agentErrand agentGarden", "case")
     screen = case["screen"]
-    if any(key.startswith("agent") for key in case):
+    if "agentGarden" in case:
+        validate_garden(case)
+    elif "agentErrand" in case:
+        validate_errand(case)
+    elif any(key.startswith("agent") for key in case):
         require(screen == "recipe-craft" and text(case.get("item")) and text(case.get("agentRecipe"))
                 and case.get("agentOrder") in ("preview", "refuse", "prepare", "execute", "resume", "cancel", "reopen")
                 and not (set(case) & {"fixture", "steps", "pinDraft", "pinGoal", "location", "weekday", "phase",
@@ -153,7 +244,7 @@ def validate_state(case):
                     and expected.get(item) == 0 and expected.get(case["item"], 0) > 0,
                     "A chest order must consume the stored input and deliver the requested output")
         if "agentStopAfter" in case:
-            require(case["agentOrder"] == "resume" and text(case["agentStopAfter"])
+            require(case["agentOrder"] in ("resume", "cancel") and text(case["agentStopAfter"])
                     and expected.get(case["agentStopAfter"], 0) < 0, "Stop only after an expected input expense")
     if "buildZone" in case:
         require(screen == "recipe-craft" and text(case.get("item")) and text(case["buildZone"])

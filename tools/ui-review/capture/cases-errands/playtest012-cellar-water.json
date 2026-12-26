@@ -1,0 +1,52 @@
+[
+  {
+    "id": "012-refuse-water-portions-when-only-buckets-exist",
+    "screen": "recipe-craft",
+    "language": "ru",
+    "percent": 100,
+    "windowWidth": 760,
+    "item": "water",
+    "agentErrand": {
+      "source": 0,
+      "destination": 3510,
+      "lines": [{"item": "water", "amount": 1, "reserve": 0}],
+      "outcome": "refused",
+      "reason": "missing_item",
+      "bag": {"water": 0},
+      "chests": {"3510": {"water": 0}}
+    }
+  },
+  {
+    "id": "012-store-water-bucket-in-cellar",
+    "screen": "recipe-craft",
+    "language": "ru",
+    "percent": 100,
+    "windowWidth": 760,
+    "item": "pail_water",
+    "agentErrand": {
+      "source": 0,
+      "destination": 3510,
+      "lines": [{"item": "pail_water", "amount": 1, "reserve": 1}],
+      "outcome": "done",
+      "bag": {"pail_water": -1},
+      "chests": {"3510": {"pail_water": 1}}
+    }
+  },
+  {
+    "id": "012-recover-water-bucket-from-cellar",
+    "screen": "recipe-craft",
+    "language": "ru",
+    "percent": 100,
+    "windowWidth": 760,
+    "item": "pail_water",
+    "agentErrand": {
+      "source": 3510,
+      "destination": 0,
+      "lines": [{"item": "pail_water", "amount": 2, "reserve": 0}],
+      "outcome": "done",
+      "repeat": true,
+      "bag": {"pail_water": 1},
+      "chests": {"3510": {"pail_water": -1}}
+    }
+  }
+]

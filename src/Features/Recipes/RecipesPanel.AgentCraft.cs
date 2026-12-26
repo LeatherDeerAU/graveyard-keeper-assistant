@@ -25,6 +25,7 @@ namespace KeeperAssistantMod.Features.Recipes
         string agentProgressLanguage, agentProgressText;
         AgentCraftStatus agentDraftPlan;
         bool agentDraftCanPreview, agentDraftReviewed, agentDraftReady, agentCardOutcome, agentOtherResult;
+        bool agentOtherErrand, agentOtherGarden;
         int agentDraftAmount, agentDraftReserve;
         string agentReserveLabelItem, agentReserveLabelLanguage, agentReserveLabel;
         string agentReserveHint, agentReserveHintId, agentReserveHintLanguage;
@@ -56,24 +57,26 @@ namespace KeeperAssistantMod.Features.Recipes
                 agentStatus.BelongsTo(recipe.id, output.id) ? agentStatus : null;
             agentCardOutcome = agentCardStatus != null && AgentCraft.HasResult;
             string language = ItemLabels.Language;
-            if (agentCardStatus == null || !agentCardStatus.CanContinue || agentCardStatus.id != agentCancelId)
+            var currentOrder = ShowingErrand && agentStatus != null && agentStatus.IsNotebookJob ? agentStatus : agentCardStatus;
+            if (currentOrder == null || !currentOrder.CanContinue || currentOrder.id != agentCancelId)
                 agentCancelId = null;
             string otherItem = agentStatus != null && (agentStatus.IsBusy || AgentCraft.HasResult) &&
+                (!agentStatus.IsNotebookJob || agentStatus.CanOpenNotebookOrder) &&
                 (agentCardStatus == null || section != KeeperRecipes.Page.Section.Craft) ? agentStatus.item : null;
-            if (agentOtherOrderItem != otherItem || agentOtherOrderLanguage != language || agentOtherResult != AgentCraft.HasResult)
+            bool otherErrand = otherItem != null && agentStatus.IsErrand;
+            bool otherGarden = otherItem != null && agentStatus.IsGarden;
+            if (agentOtherOrderItem != otherItem || agentOtherOrderLanguage != language || agentOtherResult != AgentCraft.HasResult ||
+                agentOtherErrand != otherErrand || agentOtherGarden != otherGarden)
             {
                 agentOtherResult = AgentCraft.HasResult;
+                agentOtherErrand = otherErrand;
+                agentOtherGarden = otherGarden;
                 agentOtherOrderItem = otherItem;
                 agentOtherOrderLanguage = language;
-                agentOtherOrderLabel = string.IsNullOrEmpty(otherItem) ? null :
-                    T(agentOtherResult ? "agent.craft.result" : "agent.craft.otherOrder", GoalItemTitle(otherItem));
-            }
-            if (agentProgressStatus != agentCardStatus || agentProgressLanguage != language)
-            {
-                agentProgressStatus = agentCardStatus;
-                agentProgressLanguage = language;
-                agentProgressText = agentCardStatus == null || agentCardStatus.planned <= 0 ? null
-                    : T("agent.craft.progress", agentCardStatus.produced, agentCardStatus.planned);
+                agentOtherOrderLabel = string.IsNullOrEmpty(otherItem) ? null : otherGarden
+                    ? T(agentOtherResult ? "agent.garden.result" : "agent.garden.open") : otherErrand
+                    ? T(agentOtherResult ? "agent.errand.result" : "agent.errand.active")
+                    : T(agentOtherResult ? "agent.craft.result" : "agent.craft.otherOrder", GoalItemTitle(otherItem));
             }
         }
 
@@ -83,17 +86,21 @@ namespace KeeperAssistantMod.Features.Recipes
             GUILayout.Space(Px(6));
             GUILayout.BeginHorizontal(RecipeStyle.InfoBanner);
             GUILayout.Label(agentOtherOrderLabel, RecipeStyle.OrderDetail, GUILayout.ExpandWidth(true));
-            if (Notebook.Button(T("agent.craft.openOrder"), RecipeStyle.RowButton, GUILayout.ExpandWidth(false), GUILayout.Height(Px(26))))
+            if (Notebook.Button(T(agentStatus.IsNotebookJob ? "agent.errand.openOrder" : "agent.craft.openOrder"),
+                RecipeStyle.RowButton, GUILayout.ExpandWidth(false), GUILayout.Height(Px(26))))
             {
                 string item = agentStatus.item;
                 string recipe = agentStatus.recipe;
-                DeferUiChange(() =>
-                {
-                    CloseDraft();
-                    state.OpenRecipe(item, false);
-                    state.Browser.page.recipe = recipe;
-                    state.Browser.page.section = KeeperRecipes.Page.Section.Craft;
-                });
+                if (agentStatus.IsNotebookJob) DeferUiChange(OpenErrandOrder);
+                else
+                    DeferUiChange(() =>
+                    {
+                        if (ShowingErrand) CloseErrand(false);
+                        CloseDraft();
+                        state.OpenRecipe(item, false);
+                        state.Browser.page.recipe = recipe;
+                        state.Browser.page.section = KeeperRecipes.Page.Section.Craft;
+                    });
             }
             GUILayout.EndHorizontal();
         }
@@ -137,6 +144,7 @@ namespace KeeperAssistantMod.Features.Recipes
             agentDraft = false;
             agentReserveIndex = -1;
             agentReserveText = "1";
+            ClearQuestReserve();
             ClearAgentPlan();
             agentCancelId = null;
         }
@@ -185,15 +193,20 @@ namespace KeeperAssistantMod.Features.Recipes
             GUILayout.EndHorizontal();
         }
 
-        void DrawAgentReserve()
+        void DrawAgentReserve(IGameSnapshotView snapshot)
         {
             if (pinDraftRecipe.needs.Count == 0) return;
+            SampleQuestReserve(snapshot);
             GUILayout.Space(Px(8));
             string item = ReservedItem;
             if (item == null)
             {
+                GUILayout.BeginHorizontal(GUILayout.ExpandHeight(false));
                 if (Notebook.Button(T("agent.craft.reserve"), RecipeStyle.RowButton, GUILayout.Height(Px(26)), GUILayout.ExpandWidth(false)))
-                    DeferUiChange(() => agentReserveIndex = 0);
+                    DeferUiChange(() => { agentReserveIndex = 0; agentReserveText = "1"; agentQuestReserve = null; });
+                DrawQuestReserveButton(true);
+                GUILayout.EndHorizontal();
+                DrawQuestReserveChoices();
                 return;
             }
             if (Event.current.type == EventType.Layout &&
@@ -206,7 +219,9 @@ namespace KeeperAssistantMod.Features.Recipes
             GUILayout.BeginHorizontal(GUILayout.ExpandHeight(false));
             GUILayout.Label(T("agent.craft.kept"), RecipeStyle.OrderMeta, GUILayout.ExpandWidth(false), GUILayout.Height(Px(26)));
             GUILayout.Space(Px(8));
-            agentReserveText = GUILayout.TextField(agentReserveText, 4, RecipeStyle.SalesInput, GUILayout.Width(Px(54)), GUILayout.Height(Px(26)));
+            string reserve = GUILayout.TextField(agentReserveText, 4, RecipeStyle.SalesInput, GUILayout.Width(Px(54)), GUILayout.Height(Px(26)));
+            if (reserve != agentReserveText)
+                DeferUiChange(() => { agentReserveText = reserve; agentQuestReserve = null; });
             GUILayout.Space(Px(8));
             DrawOrderIcon(item, 24);
             GUILayout.Space(Px(6));
@@ -216,16 +231,33 @@ namespace KeeperAssistantMod.Features.Recipes
             if (choose)
             {
                 if (Notebook.Button(displayed, nameStyle, GUILayout.Height(Px(26)), GUILayout.ExpandWidth(false)))
-                    DeferUiChange(() => agentReserveIndex = (agentReserveIndex + 1) % pinDraftRecipe.needs.Count);
+                    DeferUiChange(() => { agentReserveIndex = (agentReserveIndex + 1) % pinDraftRecipe.needs.Count; agentQuestReserve = null; });
             }
             else GUILayout.Label(displayed, nameStyle, GUILayout.Height(Px(26)), GUILayout.ExpandWidth(false));
             if (displayed != agentReserveLabel && GUILayoutUtility.GetLastRect().Contains(Event.current.mousePosition))
                 HoverHint = agentReserveLabel;
             GUILayout.Space(Px(12));
             if (Notebook.Button(T("agent.craft.remove"), RecipeStyle.RowButton, GUILayout.Height(Px(26)), GUILayout.ExpandWidth(false)))
-                DeferUiChange(() => agentReserveIndex = -1);
+                DeferUiChange(() => { agentReserveIndex = -1; agentQuestReserve = null; });
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
+            if (agentQuestReserve != null || agentQuestOptions != null && agentQuestOptions.Length > 0)
+            {
+                GUILayout.Space(Px(4));
+                GUILayout.BeginHorizontal(GUILayout.ExpandHeight(false));
+                DrawQuestReserveButton();
+                if (agentQuestReserve != null)
+                {
+                    GUILayout.Space(Px(8));
+                    string title = Notebook.FitSingleLine(agentQuestReserve.Title, RecipeStyle.OrderLabel,
+                        Px(Mathf.Max(80, Presentation.NotebookWidth - 180)));
+                    GUILayout.Label(title, RecipeStyle.OrderLabel, GUILayout.Height(Px(26)));
+                    if (title != agentQuestReserve.Title && GUILayoutUtility.GetLastRect().Contains(Event.current.mousePosition))
+                        HoverHint = agentQuestReserve.Title;
+                }
+                GUILayout.EndHorizontal();
+            }
+            DrawQuestReserveChoices();
         }
 
         bool AgentInputs(IGameSnapshotView snapshot, out int amount, out int reserve)
@@ -269,16 +301,28 @@ namespace KeeperAssistantMod.Features.Recipes
             {
                 GUILayout.Space(Px(10));
                 GUILayout.Label(T("agent.craft.inStorage", draft.ReadyInStorage.Missing), RecipeStyle.OrderDetail);
+                GUILayout.BeginHorizontal(GUILayout.ExpandHeight(false));
                 if (Notebook.Button(T("goals.showBoxes"), RecipeStyle.RowButton, GUILayout.ExpandWidth(false), GUILayout.Height(Px(26))))
                 {
                     var item = new ItemAmount { id = pinDraftItem,
                         acceptedItems = new List<string>(draft.ReadyInStorage.accepted) };
                     DeferUiChange(() => state.OpenMaterialStock(item));
                 }
+                if (ShowErrandEntry)
+                {
+                    GUILayout.Space(Px(6));
+                    if (Notebook.Button(T("agent.errand.collect"), RecipeStyle.RowButton, GUILayout.ExpandWidth(false), GUILayout.Height(Px(26))))
+                    {
+                        string item = pinDraftItem;
+                        int amount = draftNumber;
+                        DeferUiChange(() => OpenErrand(item, amount: amount));
+                    }
+                }
+                GUILayout.EndHorizontal();
                 return;
             }
             if (agentDraftReady) return;
-            DrawAgentReserve();
+            DrawAgentReserve(snapshot);
             GUILayout.Space(Px(14));
             var plan = agentDraftPlan;
             bool recipeHint = !pinDraftRecipe.unlocked || MissingStation(pinDraftRecipe);
@@ -405,14 +449,22 @@ namespace KeeperAssistantMod.Features.Recipes
             agentCommandFailed = agentResult == null;
         }
 
-        void DrawAgentOrder()
+        void DrawAgentOrder(AgentCraftStatus plan)
         {
-            var plan = agentCardStatus;
+            string language = ItemLabels.Language;
+            if (Event.current.type == EventType.Layout && (agentProgressStatus != plan || agentProgressLanguage != language))
+            {
+                agentProgressStatus = plan;
+                agentProgressLanguage = language;
+                agentProgressText = plan.planned <= 0 ? null : T(plan.IsGarden ? "agent.garden.progress" :
+                    plan.IsErrand ? "agent.errand.progress" : "agent.craft.progress", plan.produced, plan.planned);
+            }
             DrawSectionRule();
             GUILayout.Space(Px(16));
             if (plan.status == "preparing")
             {
                 GUILayout.Label(plan.message, RecipeStyle.OrderDetail);
+                if (plan.IsNotebookJob) DrawAgentCommand("stop", "agent.craft.stop", plan, RecipeStyle.OrderSecondary);
                 return;
             }
             if (plan.CanContinue)
@@ -454,7 +506,8 @@ namespace KeeperAssistantMod.Features.Recipes
             {
                 DrawAgentCommand("resume", "agent.craft.resume", plan, RecipeStyle.RowActionButton);
                 GUILayout.Space(Px(8));
-                if (Notebook.Button(T("agent.craft.cancel"), RecipeStyle.OrderSecondary, GUILayout.ExpandWidth(false), GUILayout.Height(Px(28))))
+                if (Notebook.Button(T(plan.IsNotebookJob ? "agent.errand.cancel" : "agent.craft.cancel"), RecipeStyle.OrderSecondary,
+                    GUILayout.ExpandWidth(false), GUILayout.Height(Px(28))))
                     DeferUiChange(() => agentCancelId = plan.id);
             }
             GUILayout.EndHorizontal();
@@ -470,10 +523,12 @@ namespace KeeperAssistantMod.Features.Recipes
                 GUILayout.Label(message, plan.status == "done" ? RecipeStyle.OrderReady : RecipeStyle.OrderTitle);
                 GUILayout.Space(Px(6));
             }
-            if (!string.IsNullOrEmpty(plan.detail)) GUILayout.Label(plan.detail, RecipeStyle.OrderDetail);
+            if (plan.receipts != null) DrawReceipts(plan);
+            string note = plan.receipts == null ? plan.detail : plan.advice;
+            if (!string.IsNullOrEmpty(note)) GUILayout.Label(note, RecipeStyle.OrderDetail);
         }
 
-        void DrawAgentCommand(string operation, string label, AgentCraftStatus plan, GUIStyle style)
+        void DrawAgentCommand(string operation, string label, AgentCraftStatus plan, GUIStyle style, Action success = null)
         {
             if (Notebook.Button(T(label), style, GUILayout.ExpandWidth(false), GUILayout.Height(Px(28))))
                 DeferUiChange(() =>
@@ -482,6 +537,7 @@ namespace KeeperAssistantMod.Features.Recipes
                     agentCommandFailed = !AgentCraft.Command(operation, plan);
                     if (agentCommandFailed) return;
                     agentCancelId = null;
+                    if (success != null) success();
                     var result = AgentCraft.Status;
                     if (operation == "prepare" || operation == "execute")
                     {

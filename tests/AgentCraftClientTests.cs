@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using KeeperAssistantMod.Core;
 using KeeperAssistantMod.Features.Recipes;
 using Newtonsoft.Json;
@@ -21,7 +22,35 @@ public static class AgentCraftClientTests
         CheckRecipeSupport();
         CheckUnavailableRecipe();
         CheckReceipt();
+        CheckProductionReply();
+        CheckErrands();
+        CheckApproachAndGarden();
+        CheckPreviewNavigation();
+        CheckErrandPlaces();
+        CheckErrandStock();
         Console.WriteLine("Passed " + checks + " Agent craft client checks.");
+    }
+
+    static void CheckProductionReply()
+    {
+        var old = JsonConvert.DeserializeObject<AgentCraftStatus>(
+            "{'rows':[{'kind':'store'}],'receipts':[{'kind':'store'}]}");
+        Check(!old.offerCraft.HasValue && !old.offerMine.HasValue && old.useContainer == null &&
+            !old.rows[0].bagAfter.HasValue && !old.receipts[0].chest.HasValue &&
+            !old.receipts[0].bagAfter.HasValue && !old.receipts[0].chestAfter.HasValue,
+            "older responses leave missing counts and permissions unknown");
+        var current = JsonConvert.DeserializeObject<AgentCraftStatus>(
+            "{'offerCraft':true,'offerMine':false,'useContainer':'bucket'," +
+            "'rows':[{'kind':'store','bagAfter':0}]," +
+            "'receipts':[{'kind':'store','chest':3437,'bagAfter':0,'chestAfter':15}]}");
+        Check(current.offerCraft == true && current.offerMine == false && current.useContainer == "bucket",
+            "only relevant preparation options are offered");
+        var receipt = current.receipts[0];
+        Check(receipt.chest == 3437 && receipt.bagAfter == 0 && receipt.chestAfter == 15,
+            "receipt retains chest identity and the observed zero in the bag");
+        Check(!AgentCraftStep.SameRows(old.rows, current.rows), "a new count invalidates cached labels");
+        old.rows[0].bagAfter = 0;
+        Check(AgentCraftStep.SameRows(old.rows, current.rows), "an unchanged forecast preserves the rendered row");
     }
 
     static void CheckOrders()
@@ -217,5 +246,207 @@ public static class AgentCraftClientTests
             "a structured recipe refusal is available for localized guidance without permitting work");
         reply.reason = "not_enough_materials";
         Check(!reply.RecipeUnavailable, "a different refusal keeps the Agent's stated reason");
+    }
+
+    static void CheckErrands()
+    {
+        var world = new object();
+        var status = new AgentCraftStatus { status = "idle" };
+        int previews = 0, executions = 0;
+        bool refuse = false;
+        Func<object, string, string> endpoint = (save, json) =>
+        {
+            var input = JObject.Parse(json);
+            switch ((string)input["op"])
+            {
+                case "errand":
+                    previews++;
+                    Check((long)input["source"] == 9000000001L && (long)input["destination"] == 0 &&
+                        (string)input["language"] == "ru", "errand uses the exact long chest UID, bag and locale");
+                    Check((bool?)input["allowCraft"] != true, "gathering consent never includes crafting");
+                    status = new AgentCraftStatus { status = refuse ? "preparing" : "ready",
+                        id = "errand", recipe = AgentErrandRequest.Recipe, item = "wine:2", errands = true, supportsProduction = true,
+                        source = 9000000001L, destination = 0, lines = input["lines"].ToObject<ErrandLine[]>(),
+                        allowMine = (bool?)input["allowMine"] == true, canExecute = !refuse,
+                        rows = new[] { new AgentCraftStep { kind = "take", item = "wine:2", count = 2, chest = 9000000001L } } };
+                    break;
+                case "execute": executions++; status.status = "running"; status.canExecute = false; break;
+                case "stop": status.status = "stopped"; status.canResume = true; break;
+                case "resume": status.status = "running"; status.canResume = false; break;
+                case "cancel": status.status = "cancelled"; status.canResume = false; break;
+            }
+            return JsonConvert.SerializeObject(status);
+        };
+        var client = new AgentCraftClient(() => world, null, () => endpoint);
+        var request = new AgentErrandRequest { source = 9000000001L, destination = 0, language = "ru", lines = new[] {
+            new ErrandLine { item = "wine:2", amount = 5, reserve = 1 }, new ErrandLine { item = "red_apple", amount = 10, reserve = 2 } } };
+        client.Tick(1f);
+        Check(client.Available && !client.SupportsErrands && client.PreviewErrand(request) == null && previews == 0,
+            "a craft-only Agent never receives errands");
+        status.errands = true;
+        client.Tick(2f);
+        Check(client.SupportsErrands && request.IsValid(), "errand capability enables exact item targets");
+        request.allowMine = true;
+        Check(client.PreviewErrand(request) == null && previews == 0, "an Agent without production support never receives its consent");
+        request.allowMine = false;
+        var preview = client.PreviewErrand(request);
+        Check(preview.IsErrand && request.Matches(preview) && preview.lines.Length == 2 &&
+            preview.rows[0].chest == request.source && previews == 1 && executions == 0 && !preview.allowMine,
+            "preview retains the kit's targets and reserve without running or authorizing production");
+        status.lines[0].reserve = 3;
+        client.Tick(3f);
+        Check(!request.Matches(client.Status) && !client.Command("execute", preview) && executions == 0,
+            "a stale errand quote cannot run even when the response reuses its order ID");
+        refuse = true;
+        preview = client.PreviewErrand(request);
+        Check(preview.IsPreviewingNotebookJob && !preview.OffersErrandProduction && !client.Command("execute", preview),
+            "the pending preview offers no production option or execution before calculating stock");
+        status.status = "refused";
+        status.reason = "missing_item";
+        client.Tick(4f);
+        Check(request.Matches(client.Status) && client.Status.id == preview.id && client.Status.OffersErrandProduction &&
+            !client.Status.allowMine && !client.Status.allowCraft && !client.HasResult && !client.Command("execute", client.Status),
+            "a polled shortage can offer separate production consent without granting it or starting a job");
+        refuse = false;
+        request.allowMine = true;
+        preview = client.PreviewErrand(request);
+        Check(preview.allowMine && request.Matches(preview) && client.Command("execute", preview) && executions == 1 &&
+            client.Status.IsActive, "explicit gathering consent requires its own preview and execute");
+        Check(client.Command("stop", client.Status) && client.Command("resume", client.Status) &&
+            client.Command("stop", client.Status) && client.Command("cancel", client.Status) && client.HasResult &&
+            client.TakeInventoryRefreshRequest(), "errands share the order controls and refresh stock after cancellation");
+        request.destination = request.source;
+        Check(!request.IsValid(), "a chest cannot transfer inventory to itself");
+        request.source = request.destination = 0;
+        Check(!request.IsValid(), "the bag cannot transfer inventory to itself");
+        request.destination = 17;
+        request.lines[1].item = request.lines[0].item;
+        Check(!request.IsValid(), "a kit rejects a duplicate exact item");
+        request.lines[1].item = "wine:1";
+        Check(request.IsValid(), "different item qualities can have their own targets");
+        request.lines[1].amount = 1000;
+        Check(!request.IsValid(), "an errand target cannot exceed 999");
+    }
+
+    static void CheckApproachAndGarden()
+    {
+        var world = new object();
+        var status = new AgentCraftStatus { status = "idle", errands = true };
+        int destinationQueries = 0, gardenPreviews = 0, executions = 0;
+        Func<object, string, string> endpoint = (save, json) =>
+        {
+            var input = JObject.Parse(json);
+            switch ((string)input["op"])
+            {
+                case "destinations":
+                    destinationQueries++;
+                    Check((string)input["language"] == "ru", "approach target names use the requested language");
+                    return "{\"status\":\"destinations\",\"targets\":[{\"kind\":\"builder\",\"key\":\"workarea/table_5\",\"name\":\"Чертёжный стол\",\"place\":\"Двор\"}]}";
+                case "errand":
+                    Check((string)input["approachKind"] == "builder" && (string)input["approachKey"] == "workarea/table_5",
+                        "a chosen builder is sent without rewriting its key");
+                    status = new AgentCraftStatus { status = "ready", errands = true, supportsApproach = true, supportsGarden = true,
+                        id = "approach", recipe = AgentErrandRequest.Recipe, item = "iron", source = 7, destination = 0,
+                        lines = input["lines"].ToObject<ErrandLine[]>(), approachKind = (string)input["approachKind"],
+                        approachKey = (string)input["approachKey"], canExecute = true };
+                    break;
+                case "garden":
+                    gardenPreviews++;
+                    Check((long)input["destination"] == 55 && (string)input["language"] == "ru" && input["source"] == null,
+                        "garden preview contains a selected chest and locale");
+                    status = new AgentCraftStatus { status = "ready", errands = true, supportsApproach = true, supportsGarden = true,
+                        id = "garden", recipe = AgentGardenRequest.Recipe, item = AgentGardenRequest.Item, destination = 55,
+                        lines = new ErrandLine[0], canExecute = true };
+                    break;
+                case "execute": executions++; status.status = "running"; status.canExecute = false; break;
+            }
+            return JsonConvert.SerializeObject(status);
+        };
+        var client = new AgentCraftClient(() => world, null, () => endpoint);
+        var garden = new AgentGardenRequest { destination = 55, language = "ru" };
+        client.Tick(1f);
+        Check(client.Destinations("ru") == null && client.PreviewGarden(garden) == null &&
+            destinationQueries == 0 && gardenPreviews == 0, "an older errand endpoint receives neither approach nor garden requests");
+        status.supportsApproach = status.supportsGarden = true;
+        client.Tick(2f);
+        var idle = client.Status;
+        var targets = client.Destinations("ru");
+        Check(targets.Length == 1 && targets[0].key == "workarea/table_5" && targets[0].name == "Чертёжный стол" &&
+            ReferenceEquals(client.Status, idle) && destinationQueries == 1,
+            "loading possible destinations is read-only and preserves the current order");
+        var errand = new AgentErrandRequest { source = 7, destination = 0, language = "ru", approachKind = targets[0].kind,
+            approachKey = targets[0].key, lines = new[] { new ErrandLine { item = "iron", amount = 5, reserve = 1 } } };
+        errand.destination = 55;
+        Check(!errand.IsValid(), "the approach option belongs only to bag collection");
+        errand.destination = 0;
+        var quote = client.PreviewErrand(errand);
+        Check(errand.Matches(quote) && quote.canExecute && executions == 0, "a scoped approach is part of the reviewed errand");
+        status.approachKey = "another_table";
+        client.Tick(3f);
+        Check(!client.Command("execute", quote) && executions == 0, "a changed approach target invalidates the reviewed order");
+        var gardenQuote = client.PreviewGarden(garden);
+        Check(garden.Matches(gardenQuote) && gardenQuote.IsGarden && gardenPreviews == 1 && executions == 0,
+            "garden preview does not require existing stock or start the action");
+        status.destination = 56;
+        client.Tick(4f);
+        Check(!garden.Matches(client.Status) && !client.Command("execute", gardenQuote) && executions == 0,
+            "garden action cannot go to a different chest after preview");
+        gardenQuote = client.PreviewGarden(garden);
+        Check(client.Command("execute", gardenQuote) && client.Status.IsActive && executions == 1 &&
+            client.PreviewGarden(garden) == null, "garden uses the reviewed order token and shared execution gate");
+    }
+
+    static void CheckPreviewNavigation()
+    {
+        foreach (string recipe in new[] { AgentErrandRequest.Recipe, AgentGardenRequest.Recipe })
+        {
+            var status = new AgentCraftStatus { recipe = recipe, status = "preparing" };
+            Check(status.IsPreviewingNotebookJob && status.IsBusy && !status.CanOpenNotebookOrder && !status.canExecute,
+                "the pending preview belongs to its draft and has no separate order link");
+            status.status = "ready";
+            status.canExecute = true;
+            Check(!status.IsPreviewingNotebookJob && !status.CanOpenNotebookOrder,
+                "a reviewed plan awaits Execute in its draft instead of an active-order screen");
+            status.status = "running";
+            status.requested = true;
+            status.canExecute = false;
+            Check(status.CanOpenNotebookOrder, "running jobs can be reopened through the shared order link");
+            status.status = "done";
+            Check(status.CanOpenNotebookOrder, "the receipt remains reachable after the job ends");
+        }
+    }
+
+    static void CheckErrandPlaces()
+    {
+        var choices = new[] { new ErrandPlaceChoice(0, "Сумка"),
+            new ErrandPlaceChoice(17, "Ящик (Двор)"), new ErrandPlaceChoice(24, "Ящик (Огород)") };
+        Check(ErrandPlaceChoice.Search(choices, true, 17, " сумка ").Single().Id == 0,
+            "a matching bag is a full picker result even when no chest matches");
+        Check(!ErrandPlaceChoice.Search(choices, false, 17, "Сумка").Any(), "a chest-only picker omits the bag");
+        Check(ErrandPlaceChoice.Search(choices, true, 17, "Огород").Single().Id == 24,
+            "a chest query hides the bag and matches the location");
+        Check(ErrandPlaceChoice.Search(choices, true, 17, "").Select(choice => choice.Id).SequenceEqual(new long[] { 0, 24 }),
+            "the picker never offers the endpoint already selected on the other side");
+    }
+
+    static void CheckErrandStock()
+    {
+        var first = new Store { id = "17", name = "Chest", zone = "Home", items = new List<ItemAmount> {
+            new ItemAmount { id = "apple", count = 2 }, new ItemAmount { id = "apple", count = 5 },
+            new ItemAmount { id = "nails", count = 3 } } };
+        var second = new Store { id = "24", name = "Chest", zone = "Home", items = new List<ItemAmount> {
+            new ItemAmount { id = "apple:2", count = 8 }, new ItemAmount { id = "nails", count = 1 } } };
+        var snapshot = new GameSnapshot { stores = new List<Store> { first, second }, inventory = new List<ItemAmount> {
+            new ItemAmount { id = "apple", count = 4 } } };
+        var stock = new ErrandStockContext(new SnapshotInventory(snapshot), new Dictionary<long, Store> { { 17, first }, { 24, second } });
+        Check(stock.Count(0, "apple") == 4 && stock.Count(17, "apple") == 7 && stock.Count(24, "apple") == 0,
+            "use the exact bag or chest count, including duplicate stacks without substituting a quality variant");
+        Check(stock.Count(null, "apple") == null && stock.Count(55, "apple") == null,
+            "an unselected or missing endpoint never reports a false zero");
+        var items = new[] { "apple", "nails" };
+        Check(stock.MatchingPositions(17, items) == 2 && stock.MatchingPositions(24, items) == 1 && stock.MatchingPositions(0, items) == 1,
+            "kit choices count stocked positions independently of item quantities");
+        Check(ReferenceEquals(stock.Chest(17), first) && ReferenceEquals(stock.Chest(24), second),
+            "two identically titled chests still keep their own stock and marker targets");
     }
 }

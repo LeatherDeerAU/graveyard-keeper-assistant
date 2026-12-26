@@ -5,6 +5,18 @@ using Newtonsoft.Json;
 
 namespace KeeperAssistantMod.Features.Recipes
 {
+    internal sealed class AgentReceipt
+    {
+        public long? chest { get; set; }
+        public long? bagAfter { get; set; }
+        public long? chestAfter { get; set; }
+        public string kind { get; set; }
+        public string item { get; set; }
+        public long count { get; set; }
+        public string place { get; set; }
+        public long minimum { get; set; }
+    }
+
     internal sealed class AgentCraftRequest
     {
         public string op { get { return "preview"; } }
@@ -53,11 +65,14 @@ namespace KeeperAssistantMod.Features.Recipes
 
     internal sealed class AgentCraftStep
     {
+        public long? bagAfter { get; set; }
         public string kind { get; set; }
         public string item { get; set; }
         public string place { get; set; }
         public int count { get; set; }
         public AgentCraftPart[] materials { get; set; }
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public long? chest { get; set; }
 
         internal static bool SameRows(AgentCraftStep[] left, AgentCraftStep[] right)
         {
@@ -68,7 +83,7 @@ namespace KeeperAssistantMod.Features.Recipes
                 var a = left[i];
                 var b = right[i];
                 if (a == null || b == null || a.item != b.item || a.count != b.count ||
-                    a.kind != b.kind || a.place != b.place) return false;
+                    a.kind != b.kind || a.place != b.place || a.chest != b.chest || a.bagAfter != b.bagAfter) return false;
                 if (ReferenceEquals(a.materials, b.materials)) continue;
                 if (a.materials == null || b.materials == null || a.materials.Length != b.materials.Length) return false;
                 for (int j = 0; j < a.materials.Length; j++)
@@ -103,8 +118,52 @@ namespace KeeperAssistantMod.Features.Recipes
         public bool canResume { get; set; }
         public bool requested { get; set; }
         public AgentCraftStep[] rows { get; set; }
+        public AgentReceipt[] receipts { get; set; }
+        public string advice { get; set; }
         public int step { get; set; }
         public bool prepareOnly { get; set; }
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public bool errands { get; set; }
+        public long source { get; set; }
+        public long destination { get; set; }
+        public ErrandLine[] lines { get; set; }
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public bool supportsProduction { get; set; }
+        public bool? offerMine { get; set; }
+        public bool? offerCraft { get; set; }
+        public string useContainer { get; set; }
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public bool allowMine { get; set; }
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public bool allowCraft { get; set; }
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public bool supportsApproach { get; set; }
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        public bool supportsGarden { get; set; }
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public string approachKind { get; set; }
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public string approachKey { get; set; }
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public AgentApproachTarget[] targets { get; set; }
+
+        public bool IsErrand { get { return recipe == AgentErrandRequest.Recipe; } }
+        public bool IsGarden { get { return recipe == AgentGardenRequest.Recipe; } }
+        public bool IsNotebookJob { get { return IsErrand || IsGarden; } }
+        internal bool IsPreviewingNotebookJob { get { return IsNotebookJob && status == "preparing" && !requested; } }
+        internal bool CanOpenNotebookOrder { get { return IsNotebookJob && !IsPreviewingNotebookJob && (IsBusy || IsOrderResult); } }
+        internal bool OffersErrandProduction
+        {
+            get { return IsErrand && supportsProduction && status == "refused" && reason == "missing_item" &&
+                !requested && (offerMine != false || offerCraft != false); }
+        }
+
+        internal bool SameNotebookJob(AgentCraftStatus other)
+        {
+            if (other.recipe != recipe || other.item != item || other.destination != destination) return false;
+            return IsGarden || other.source == source && other.allowMine == allowMine && other.allowCraft == allowCraft &&
+                other.approachKind == approachKind && other.approachKey == approachKey && ErrandLine.Same(other.lines, lines);
+        }
 
         public bool IsActive { get { return status == "preparing" || status == "running"; } }
         public bool CanStop { get { return IsActive; } }
@@ -151,6 +210,9 @@ namespace KeeperAssistantMod.Features.Recipes
         public object World { get { return world; } }
         public bool Faulted { get; private set; }
         public AgentCraftStatus Status { get; private set; }
+        public bool SupportsErrands { get { return Available && Status != null && Status.errands; } }
+        public bool SupportsGarden { get { return Available && Status != null && Status.supportsGarden; } }
+        public bool SupportsApproach { get { return SupportsErrands && Status.supportsApproach; } }
         public bool HasResult
         {
             get { return Status != null && Status.IsOrderResult && !string.IsNullOrEmpty(Status.id) && Status.id != dismissedResultId; }
@@ -191,10 +253,38 @@ namespace KeeperAssistantMod.Features.Recipes
             return result;
         }
 
+        public AgentCraftStatus PreviewErrand(AgentErrandRequest request)
+        {
+            if (!CanSend || !SupportsErrands || Status.IsBusy || request == null || !request.IsValid() ||
+                !Status.supportsProduction && (request.allowMine || request.allowCraft) ||
+                !SupportsApproach && request.approachKind != null) return null;
+            var result = Send(JsonConvert.SerializeObject(request));
+            if (request.Matches(result)) UpdateStatus(result);
+            return result;
+        }
+
+        internal AgentCraftStatus PreviewGarden(AgentGardenRequest request)
+        {
+            if (!CanSend || !SupportsGarden || Status.IsBusy || request == null || request.destination <= 0) return null;
+            var result = Send(JsonConvert.SerializeObject(request));
+            if (request.Matches(result)) UpdateStatus(result);
+            return result;
+        }
+
+        internal AgentApproachTarget[] Destinations(string language)
+        {
+            if (!CanSend || !SupportsApproach) return null;
+            var result = Send(JsonConvert.SerializeObject(new { op = "destinations", language = language }));
+            return result != null && result.status == "destinations" ? result.targets : null;
+        }
+
         public bool Command(string operation, AgentCraftStatus expected)
         {
             if (!CanSend || expected == null || Status == null || string.IsNullOrEmpty(expected.id) ||
                 Status.id != expected.id || !Status.BelongsTo(expected.recipe, expected.item))
+                return false;
+            if (expected.IsNotebookJob && (!expected.SameNotebookJob(Status) ||
+                (expected.IsGarden ? !SupportsGarden : !SupportsErrands)))
                 return false;
             bool permitted;
             switch (operation)
@@ -209,12 +299,14 @@ namespace KeeperAssistantMod.Features.Recipes
             if (!permitted) return false;
             var result = Send(JsonConvert.SerializeObject(new { op = operation, id = expected.id }));
             if (result == null) return false;
-            if (result.BelongsTo(expected.recipe, expected.item))
+            bool related = result.BelongsTo(expected.recipe, expected.item) &&
+                (!expected.IsNotebookJob || expected.SameNotebookJob(result));
+            if (related)
                 UpdateStatus(result);
             // An unscoped refusal has no recipe or order ID of its own.
             if (result.status == "refused" && string.IsNullOrEmpty(result.recipe))
                 return false;
-            return result.BelongsTo(expected.recipe, expected.item);
+            return related;
         }
 
         void UpdateStatus(AgentCraftStatus result)

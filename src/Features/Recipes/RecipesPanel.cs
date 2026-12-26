@@ -89,6 +89,8 @@ namespace KeeperAssistantMod.Features.Recipes
         }
         public void DrawFixedNavigation(IGameSnapshotView snapshot)
         {
+            SampleErrandContext();
+            if (ShowingErrand) { DrawErrandNavigation(); return; }
             var page = state.Browser.page;
             if (page.item == null) return;
             DrawNavigation(state.Browser, page, snapshot);
@@ -115,7 +117,7 @@ namespace KeeperAssistantMod.Features.Recipes
         {
             string item = output == null ? page.item : output.id;
             if (!craft)
-                return DrawRecipeHeader(item, null, snapshot, page, chosen, null);
+                return DrawRecipeHeader(item, null, snapshot, page, chosen, null, ShowErrandEntry ? UseItem(page, output) : null);
             var pinned = output == null || goals == null ? null :
                 goals.ResourceGoals.FirstOrDefault(g => !g.completed && g.recipe == chosen.id && g.item == output.id);
             var goal = goals == null ? null : goals.ActiveGoal;
@@ -128,13 +130,20 @@ namespace KeeperAssistantMod.Features.Recipes
             if (agentCardOutcome || agentDraft && pinPage == page)
                 return DrawRecipeHeader(item, output, snapshot, page, chosen, DrawOrderBack);
             bool agentBelow = CanDelegate && Presentation.NotebookWidth < (step ? 680 : 560);
+            bool errandBelow = ShowErrandEntry && Presentation.NotebookWidth < (step ? 780 : 690);
+            string errandItem = ShowErrandEntry ? UseItem(page, output) : null;
             var icon = DrawRecipeHeader(item, output, snapshot, page, chosen,
-                () => DrawPinAction(page, chosen, output, goals, pinned, step, agentBelow));
-            if (agentBelow)
+                () => DrawPinAction(page, chosen, output, goals, pinned, step, agentBelow), errandBelow ? null : errandItem);
+            if (agentBelow || errandBelow)
             {
                 GUILayout.BeginHorizontal(GUILayout.ExpandHeight(false));
                 GUILayout.FlexibleSpace();
-                DrawAgentEntry(page, chosen, output, pinned, 30);
+                if (errandBelow) DrawErrandEntry(errandItem);
+                if (agentBelow)
+                {
+                    if (errandBelow) GUILayout.Space(Px(6));
+                    DrawAgentEntry(page, chosen, output, pinned, 30);
+                }
                 GUILayout.EndHorizontal();
             }
             return icon;
@@ -143,6 +152,15 @@ namespace KeeperAssistantMod.Features.Recipes
         public void Render(IGameSnapshotView snapshot, bool navigationFixed = false)
         {
             Notebook.BeginBlock(Style.Page);
+            if (!navigationFixed) SampleErrandContext();
+            if (ShowingErrand)
+            {
+                SampleAgentCraft(null, null, KeeperRecipes.Page.Section.Default);
+                if (!navigationFixed) DrawErrandNavigation();
+                DrawErrand(snapshot);
+                Notebook.EndBlock();
+                return;
+            }
             var page = state.Browser.page;
             if (revealChoices != page || !state.MethodsOpen) revealChoices = null;
             if (page.item == null)
@@ -150,7 +168,12 @@ namespace KeeperAssistantMod.Features.Recipes
                 SampleAgentCraft(null, null, KeeperRecipes.Page.Section.Default);
                 if (state.HasReturnStock && GUILayout.Button(T("sales.backStock"), Style.Back))
                     DeferUiChange(() => state.BackRecipe(snapshot));
-                DrawSearch(); DrawOtherAgentOrder(); DrawSearchResults(snapshot); Notebook.EndBlock(); return;
+                DrawSearch();
+                DrawOtherAgentOrder();
+                DrawNotebookJobs();
+                DrawSearchResults(snapshot);
+                Notebook.EndBlock();
+                return;
             }
             var chosen = KeeperRecipes.Selected(index.Options(page.item), page);
             var output = chosen == null ? null : KeeperRecipes.Output(chosen, page.item);
@@ -237,7 +260,7 @@ namespace KeeperAssistantMod.Features.Recipes
             SampleAgentDraft(snapshot);
             if (agentCardStatus != null && agentCardStatus.IsBusy)
             {
-                DrawAgentOrder();
+                DrawAgentOrder(agentCardStatus);
                 return;
             }
             if (agentCardOutcome)
@@ -527,7 +550,8 @@ namespace KeeperAssistantMod.Features.Recipes
             return pressed;
         }
 
-        Rect DrawRecipeHeader(string item, ItemAmount output, IGameSnapshotView snapshot, KeeperRecipes.Page page, Recipe chosen, Action pinAction)
+        Rect DrawRecipeHeader(string item, ItemAmount output, IGameSnapshotView snapshot, KeeperRecipes.Page page, Recipe chosen,
+            Action pinAction, string errandItem = null)
         {
             bool variable = output != null && (output.uncertain || output.count <= 0 || !string.IsNullOrEmpty(output.quantityRule));
             string amount = output == null ? null : variable ? "?" : output.count.ToString();
@@ -584,6 +608,11 @@ namespace KeeperAssistantMod.Features.Recipes
                     DeferUiChange(() => state.ViewItemStock(ItemSales.Item(page)));
             }
             GUILayout.EndVertical();
+            if (errandItem != null)
+            {
+                GUILayout.Space(Px(6));
+                DrawErrandEntry(errandItem, 48);
+            }
             if (pinAction != null)
             {
                 GUILayout.Space(Px(6));

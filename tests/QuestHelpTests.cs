@@ -39,10 +39,41 @@ public static class QuestHelpTests
         CheckVampireDialogue(); CheckCardRoutes(); CheckPortalRoute(); CheckInterviewTitles(); CheckCatalogScenarios();
         CheckAuditedDeliveries(); CheckExpandedCatalog(); CheckSeparateHandIns(); CheckTutorialObjectives();
         CheckReviewedObjectives(); CheckDialogueReading(); CheckAvailability();
+        CheckCraftReserveAndErrandTargets();
         CheckLocalizationAndSearch(); CheckHandoff();
         if (args.Length > 0) CheckCatalog(args[0]);
         Console.WriteLine(assertions + " quest help assertions passed");
         return 0;
+    }
+
+    static void CheckCraftReserveAndErrandTargets()
+    {
+        const string apple = "fruit:apple_red_crop";
+        const string appleTask = "dlc_refugees_s_ev_d1_5_apples";
+        var task = new TaskInfo { npc = "donkey", id = appleTask, state = "Hidden" };
+        var snapshot = new GameSnapshot { language = "ru", tasks = new List<TaskInfo> { task } };
+        var guide = new QuestGuideService(id => id);
+        var recipe = new RecipeDefinition { id = "baked_apple", needs = new List<ItemAmount> { Stack(apple, 5) } };
+        string key = QuestGuideService.CardKey(task);
+        Assert(!guide.CraftReserveOptions(recipe, snapshot).Any() && guide.ActiveMaterialTargets(key, snapshot).Length == 0,
+            "an unopened apple task is neither a reserve suggestion nor a prefilled errand");
+        task.state = "Visible";
+        var reserve = guide.CraftReserveOptions(recipe, snapshot).Single();
+        Assert(reserve.TaskKey == key && reserve.Item == apple && reserve.Ingredient == 0 && reserve.Amount == 5 && !string.IsNullOrEmpty(reserve.Title),
+            "visible Donkey task offers an explicit five-red-apple reserve on baked apples");
+        var target = guide.ActiveMaterialTargets(key, snapshot).Single();
+        Assert(target.id == apple && target.count == 5, "a quest errand copies the full exact hand-in target without guessing a destination");
+        recipe.needs[0].id = "golden_apple";
+        Assert(!guide.CraftReserveOptions(recipe, snapshot).Any(), "a recipe using a different apple gets no reserve suggestion");
+        recipe.needs[0].id = apple;
+        task.state = "Complete";
+        Assert(!guide.CraftReserveOptions(recipe, snapshot).Any() && guide.ActiveMaterialTargets(key, snapshot).Length == 0,
+            "completed quests never suggest collecting or reserving their past requirements");
+        task.state = "Visible";
+        task.id = "unsupported_donkey_task";
+        Assert(!guide.CraftReserveOptions(recipe, snapshot).Any() &&
+            guide.ActiveMaterialTargets(QuestGuideService.CardKey(task), snapshot).Length == 0,
+            "visible quests without structured material data do not invent requirements");
     }
     static void CheckReviewedObjectives()
     {

@@ -8,6 +8,12 @@ using KeeperAssistantMod.Localization;
 
 namespace KeeperAssistantMod.Features.Quests
 {
+    internal sealed class QuestReserveOption
+    {
+        internal string TaskKey, Title, Item;
+        internal int Ingredient, Amount;
+    }
+
     public sealed class QuestGuideService
     {
         public sealed class Guide
@@ -63,6 +69,29 @@ namespace KeeperAssistantMod.Features.Quests
                 result.AddRange(needs.Select(i => new ItemAmount { id = i.Id, count = i.Count }));
             }
             return result;
+        }
+
+        internal IEnumerable<QuestReserveOption> CraftReserveOptions(RecipeDefinition recipe, IGameSnapshotView snapshot)
+        {
+            foreach (var task in JournalTasks(snapshot))
+            {
+                foreach (var need in GoalRequirements(task, snapshot))
+                {
+                    int ingredient = recipe.needs.FindIndex(part => part.id == need.id);
+                    if (ingredient < 0 || need.count <= 0) continue;
+                    yield return new QuestReserveOption { TaskKey = CardKey(task), Title = TrackedTaskTitle(task, snapshot),
+                        Item = need.id, Ingredient = ingredient, Amount = need.count };
+                }
+            }
+        }
+
+        internal ItemAmount[] ActiveMaterialTargets(string key, IGameSnapshotView snapshot)
+        {
+            var task = CardTask(key, snapshot);
+            if (task == null || !IsBrowsable(task, snapshot)) return new ItemAmount[0];
+            return GoalRequirements(task, snapshot).Where(item => !string.IsNullOrEmpty(item.id) && item.count > 0)
+                .GroupBy(item => item.id, StringComparer.Ordinal)
+                .Select(group => new ItemAmount { id = group.Key, count = group.Sum(item => item.count) }).ToArray();
         }
         public Dictionary<string, int> CurrentTaskNeeds(TaskInfo task, IGameSnapshotView s)
         {

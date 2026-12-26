@@ -1,0 +1,43 @@
+[
+  {
+    "id": "store-raw-apples-and-sticks",
+    "screen": "stock-items",
+    "language": "ru",
+    "percent": 100,
+    "windowWidth": 760,
+    "item": "fruit:apple_red_crop",
+    "query": "красное яблоко",
+    "agentErrand": {
+      "source": 0,
+      "destination": 3435,
+      "lines": [
+        {"item": "fruit:apple_red_crop", "amount": 2, "reserve": 1},
+        {"item": "stick", "amount": 2, "reserve": 3}
+      ],
+      "outcome": "done",
+      "bag": {"fruit:apple_red_crop": -2, "stick": -2},
+      "chests": {"3435": {"fruit:apple_red_crop": 2, "stick": 2}}
+    }
+  },
+  {
+    "id": "move-raw-apple-between-home-chests",
+    "screen": "stock-items",
+    "language": "ru",
+    "percent": 100,
+    "windowWidth": 760,
+    "item": "fruit:apple_red_crop",
+    "query": "красное яблоко",
+    "agentErrand": {
+      "source": 3435,
+      "destination": 3437,
+      "lines": [{"item": "fruit:apple_red_crop", "amount": 1, "reserve": 1}],
+      "outcome": "done",
+      "repeat": true,
+      "bag": {"fruit:apple_red_crop": 0},
+      "chests": {
+        "3435": {"fruit:apple_red_crop": -1},
+        "3437": {"fruit:apple_red_crop": 1}
+      }
+    }
+  }
+]

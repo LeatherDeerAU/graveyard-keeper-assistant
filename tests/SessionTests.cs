@@ -1,5 +1,6 @@
 using KeeperAssistantMod.Core;
 using KeeperAssistantMod.Persistence;
+using KeeperAssistantMod.Features.Recipes;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -91,6 +92,7 @@ public static class SessionTests
         Assert(!handed.HasOpenedStorage("7"), "discovery does not cross save slots");
         handed.BindWorld(true, saveFolder, "25", 4);
         Assert(!handed.HasOpenedStorage("7"), "a new world in the same slot has its own discoveries");
+        CheckErrandKits(root);
 
         var pendingSession = Create(Path.Combine(root, "pending"));
         string address = KeeperPersistence.Address(saveFolder, "pending");
@@ -233,6 +235,43 @@ public static class SessionTests
         CheckDirectStockSale(Path.Combine(root, "direct-stock-sale"));
         Console.WriteLine(tests + " session assertions passed; fixtures: " + root);
         return 0;
+    }
+
+    static void CheckErrandKits(string root)
+    {
+        var assistantRoot = Path.Combine(root, "errands");
+        var session = Create(assistantRoot);
+        var errands = (IErrandsPanelState)session;
+        var draft = new ErrandKit { name = " Kitchen ", source = 17, destination = 0,
+            approachKind = "npc", approachKey = "merchant/key-5",
+            lines = new[] { new ErrandLine { item = "red_apple", amount = 12, reserve = 2 } } };
+        Assert(errands.SaveErrandKit(null, draft) == null, "errand kits cannot be saved without a world");
+        session.BindWorld(true, saveFolder, "kitchen", 33);
+        var saveKey = errands.ErrandSaveKey;
+        Assert(errands.ErrandKits == null && saveKey != null, "an older save document opens without errand kits");
+        string id = errands.SaveErrandKit(saveKey, draft);
+        draft.lines[0].amount = 7;
+        Assert(id != null && errands.ErrandKits.Single().name == "Kitchen" && errands.ErrandKits.Single().lines[0].amount == 12,
+            "saving keeps a copy of the exact target and normalizes its kit name");
+        Assert(errands.SaveErrandKit(saveKey, draft) == null, "a second kit cannot silently take an existing name");
+        var reopened = Create(assistantRoot);
+        var reopenedErrands = (IErrandsPanelState)reopened;
+        reopened.BindWorld(true, saveFolder, "kitchen", 33);
+        var kit = reopenedErrands.ErrandKits.Single();
+        Assert(kit.id == id && kit.source == 17 && kit.destination == 0 && kit.lines[0].item == "red_apple" &&
+            kit.lines[0].amount == 12 && kit.lines[0].reserve == 2 && kit.approachKind == "npc" && kit.approachKey == "merchant/key-5",
+            "the named kit retains its targets, endpoints, reserve and follow-up destination after a restart");
+        draft.id = id;
+        draft.destination = 44;
+        draft.approachKind = draft.approachKey = null;
+        Assert(reopenedErrands.SaveErrandKit(saveKey, draft) == id && reopenedErrands.ErrandKits.Single().destination == 44 &&
+            reopenedErrands.ErrandKits.Single().lines[0].amount == 7, "editing a kit keeps its ID and updates its target without making a duplicate");
+        reopened.BindWorld(true, saveFolder, "another-slot", 33);
+        Assert(reopenedErrands.ErrandKits == null && reopenedErrands.SaveErrandKit(saveKey, draft) == null,
+            "an errand kit and its edit do not cross save slots");
+        reopened.BindWorld(true, saveFolder, "kitchen", 34);
+        Assert(reopenedErrands.ErrandKits == null && reopenedErrands.SaveErrandKit(saveKey, draft) == null,
+            "a new world in the same slot has its own kits");
     }
 
     static void CheckStockItemReturn(string root)

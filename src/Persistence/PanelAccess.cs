@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using KeeperAssistantMod.Core;
+using KeeperAssistantMod.Features.Recipes;
 
 namespace KeeperAssistantMod.Persistence
 {
@@ -112,6 +113,13 @@ namespace KeeperAssistantMod.Persistence
         void OpenStock(string item, string taskId = null);
         void OpenMaterialStock(ItemAmount material);
         void ReturnTask(IGameSnapshotView snapshot);
+    }
+
+    internal interface IErrandsPanelState
+    {
+        string ErrandSaveKey { get; }
+        IReadOnlyList<ErrandKit> ErrandKits { get; }
+        string SaveErrandKit(string expectedSaveKey, ErrandKit kit);
     }
 
     public interface IInventoryPanelState : IStorageMarkerState

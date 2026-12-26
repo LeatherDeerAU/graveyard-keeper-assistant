@@ -1,0 +1,18 @@
+[
+  {
+    "id": "012-sword",
+    "screen": "recipe-craft",
+    "language": "ru",
+    "percent": 100,
+    "windowWidth": 760,
+    "item": "sword_0",
+    "quantity": 1,
+    "agentRecipe": "broken_to_sword",
+    "agentOrder": "execute",
+    "agentExpect": {
+      "sword_0": 1,
+      "broken_sword": -1,
+      "whetstone": -1
+    }
+  }
+]

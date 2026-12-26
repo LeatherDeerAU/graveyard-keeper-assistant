@@ -176,10 +176,26 @@ namespace KeeperAssistantMod.UI
             recipesPanel = new KeeperAssistantMod.Features.Recipes.RecipesPanel(Presentation, Context.Session, Context.Session,
                 Context.Catalog.Index, OpenTechnology, npcNavigation, npcOverlay.OpenMap, () => npcOverlay.CanOpenMap);
             recipesPanel.AgentCraft = Context.AgentCraft;
+            recipesPanel.ReturnToGame = () => { visible = false; CloseScaleMenu(); };
+            recipesPanel.Quests = Context.Quests;
+            questPanel.CanCollectQuest = () => recipesPanel.CanOpenErrand;
+            questPanel.OpenQuestErrand = targets =>
+            {
+                if (!recipesPanel.CanOpenErrand) return;
+                recipesPanel.OpenQuestErrand(targets, () => tab = NotebookTab.Quests);
+                tab = NotebookTab.Recipes;
+            };
             goalMarkers = new GoalWorldMarkers(Presentation, Context.Session);
             goalsPanel = new KeeperAssistantMod.Features.Goals.GoalsPanel(Presentation, Context.Session, Context.Catalog.Index);
             goalsPanel.StartGoal = OpenGoalCatalog;
             inventoryPanel = new KeeperAssistantMod.Features.Inventory.InventoryPanel(Presentation, Context.Session, Context.Session, Context.Catalog.Index);
+            inventoryPanel.CanOpenErrand = () => recipesPanel.CanOpenErrand;
+            inventoryPanel.OpenErrand = item =>
+            {
+                if (!recipesPanel.CanOpenErrand) return;
+                recipesPanel.OpenErrand(item, () => tab = NotebookTab.Inventory);
+                tab = NotebookTab.Recipes;
+            };
             inputGuard = new KeeperAssistantMod.Game.OverlayInputGuard(ContainsPointer, NotebookOwnsEscape, NavigationOwnsInput);
 #if KEEPER_UI_REVIEW
             comparison = new OverlayDesignComparison(context, (selectedTab, candidate) => { });
@@ -225,7 +241,8 @@ namespace KeeperAssistantMod.UI
         }
         bool PageOwnsEscape()
         {
-            return CanReturnToNow() || tab == NotebookTab.Now && CurrentList == ui.goalCard && goalsPanel.EditingGoalQuantity;
+            return tab == NotebookTab.Recipes && recipesPanel.ShowingErrand || CanReturnToNow() ||
+                tab == NotebookTab.Now && CurrentList == ui.goalCard && goalsPanel.EditingGoalQuantity;
         }
         int hudFrame = -1;
         Rect clockBounds, energyBounds;
@@ -527,7 +544,12 @@ namespace KeeperAssistantMod.UI
             if (input == EventType.KeyDown && evt.keyCode == KeyCode.Escape && PageOwnsEscape())
             {
                 inputGuard.ConsumeEscape();
-                if (CanReturnToNow() && !ScaleMenuOpen)
+                if (tab == NotebookTab.Recipes && recipesPanel.ShowingErrand && !ScaleMenuOpen)
+                {
+                    evt.Use();
+                    DeferUiChange(recipesPanel.BackErrand);
+                }
+                else if (CanReturnToNow() && !ScaleMenuOpen)
                 {
                     evt.Use();
                     DeferUiChange(BackToNow);
@@ -646,7 +668,8 @@ namespace KeeperAssistantMod.UI
                 GUILayout.Space(Px(6));
 #endif
                 if (!ScaleMenuOpen) BeginNavigationRows();
-                if (CanReturnToNow() && Notebook.Button("‹  " + T("window.now"), Presentation.Theme.Items.Back, GUILayout.ExpandWidth(false)))
+                if (!(tab == NotebookTab.Recipes && recipesPanel.ShowingErrand) && CanReturnToNow() &&
+                    Notebook.Button("‹  " + T("window.now"), Presentation.Theme.Items.Back, GUILayout.ExpandWidth(false)))
                     DeferUiChange(BackToNow);
                 var list = CurrentList;
                 if (tab == NotebookTab.Quests) questPanel.HandleStickyInput();

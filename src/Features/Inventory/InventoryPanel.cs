@@ -11,6 +11,9 @@ namespace KeeperAssistantMod.Features.Inventory
 {
     public sealed class InventoryPanel : OverlayPanel
     {
+        internal System.Action<string> OpenErrand { get; set; }
+        internal System.Func<bool> CanOpenErrand { get; set; }
+        bool showErrandEntry;
         IGameSnapshotView cachedSnapshot;
         string cachedQuery, cachedExact;
         IEnumerable<string> cachedAccepted;
@@ -43,6 +46,7 @@ namespace KeeperAssistantMod.Features.Inventory
         }
         public void Render(IGameSnapshotView s)
         {
+            if (Event.current.type == EventType.Layout) showErrandEntry = CanOpenErrand != null && CanOpenErrand();
             Notebook.BeginBlock(Style.Page);
             bool rootIngredient = false;
             var ingredient = goals == null ? null : goals.GoalStockRequirement(out rootIngredient);
@@ -375,14 +379,22 @@ namespace KeeperAssistantMod.Features.Inventory
         {
             Notebook.Rule();
             GUILayout.Space(Px(6));
+            if (showErrandEntry) GUILayout.BeginHorizontal();
             var row = GUILayoutUtility.GetRect(1, Px(36), GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(false));
             if (GUI.Button(row, GUIContent.none, Style.FlatItemRow.Background))
                 DeferUiChange(() => state.OpenStockItem(item));
             GUI.Label(new Rect(row.x, row.y, row.width - Px(28), row.height), T("sales.about"), Style.StockAboutLink);
             GUI.Label(new Rect(row.xMax - Px(24), row.y, Px(24), row.height), "›", Theme.Arrow);
+            if (showErrandEntry)
+            {
+                GUILayout.Space(Px(8));
+                DrawStockErrand(item);
+                GUILayout.EndHorizontal();
+            }
         }
         void DrawEmpty(string item)
         {
+            if (showErrandEntry) GUILayout.BeginHorizontal();
             Rect icon;
             var qualities = ItemQualities.ForItem(item);
             string action = index.Options(item).Count > 0 ? T("recipes.openItemRecipe") : T("sales.about");
@@ -390,6 +402,17 @@ namespace KeeperAssistantMod.Features.Inventory
                 qualities: qualities, drawQuality: DrawQualityIcon))
                 DeferUiChange(() => state.OpenStockItem(item));
             DrawStockIcon(icon, item);
+            if (showErrandEntry)
+            {
+                GUILayout.Space(Px(8));
+                DrawStockErrand(item);
+                GUILayout.EndHorizontal();
+            }
+        }
+        void DrawStockErrand(string item)
+        {
+            if (Notebook.Button(T("agent.errand.open"), Theme.Secondary, GUILayout.ExpandWidth(false), GUILayout.Height(Px(26))))
+                DeferUiChange(() => OpenErrand(item));
         }
         void DrawStockIcon(Rect icon, string item)
         {
