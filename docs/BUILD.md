@@ -70,6 +70,7 @@ Select a suite with `--suite`. Only `ContractTests` requires a built DLL and a p
 | `LanguagePackTests` | Translations and placeholders |
 | `BudgetReplayTests` | Replay with numeric fixtures |
 | `ResourceGoalTests` | Goals, estimates, zones and sources |
+| `AgentCraftClientTests` | Optional Agent connection, order terms, status and recovery |
 | `PlannerTests` | Plans and dependencies |
 | `LegacyPlanningTests` | Legacy plan compatibility |
 | `CarriedInventoryTests` | Backpack, bags and duplicates |

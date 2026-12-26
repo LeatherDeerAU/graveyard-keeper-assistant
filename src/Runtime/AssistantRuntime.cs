@@ -37,6 +37,7 @@ namespace KeeperAssistantMod.Runtime
         object boundWorld;
         string boundSlot;
         int boundSeed;
+        object publishedNotebookKey, publishedNotebookWorld, publishedNotebookOpen;
         float nextPoll;
         object salesWorld;
         float nextQuantityQuote;
@@ -97,6 +98,7 @@ namespace KeeperAssistantMod.Runtime
             session = new AssistantSession(root, handoff, MainGame.game_started && !MainGame.game_starting,
                 () => KeeperAssistantMod.Game.ItemLabels.Language, quests);
             context = new OverlayContext(session, catalog, labels, icons, quests);
+            context.AgentCraft = new AgentCraftClient(AgentWorld, log);
             overlay = new OverlayWindow(context);
             overlay.RestoreReview(handoff);
             if (exportSnapshotJson) exporter = new SnapshotExporter(root, log);
@@ -193,6 +195,10 @@ namespace KeeperAssistantMod.Runtime
             }
             finally
             {
+                context.AgentCraft.Clear();
+                ClearPublication(AgentCraftClient.NotebookKey, publishedNotebookKey);
+                ClearPublication(AgentCraftClient.NotebookOpen, publishedNotebookOpen);
+                publishedNotebookKey = publishedNotebookWorld = publishedNotebookOpen = null;
                 // Native NGUI and Harmony callbacks run independently of Tick/Render.
                 ClearComponents();
             }
@@ -237,6 +243,7 @@ namespace KeeperAssistantMod.Runtime
                 diagnostic("overlay", RuntimeComponent.Elapsed(start), null);
             }
             shortcutComponent.Render();
+            if (publishedNotebookKey != null) PublishNotebookVisibility();
         }
 
         public void Tick()
@@ -271,6 +278,7 @@ namespace KeeperAssistantMod.Runtime
             try
             {
                 float now = Time.realtimeSinceStartup;
+                TickAgent(now);
                 if (now < nextPoll)
                 {
                     RefreshSales(context.Snapshot, now, false);
@@ -286,6 +294,7 @@ namespace KeeperAssistantMod.Runtime
                 context.Snapshot = snapshot;
                 session.RefreshGoals(snapshot, catalog.Index);
                 context.Error = null;
+                TickAgent(now);
                 if (diagnostic != null)
                 {
                     diagnostic("collector", RuntimeComponent.Elapsed(start), null);
@@ -302,6 +311,48 @@ namespace KeeperAssistantMod.Runtime
                 if (diagnostic != null) diagnostic("collector", null, ex);
                 else log("Collector: " + context.Error);
             }
+        }
+
+        object AgentWorld()
+        {
+            var game = MainGame.me;
+            if (!MainGame.game_started || MainGame.game_starting || game == null || game.save == null || game.save_slot == null ||
+                session.IdentityError != null || context.Error != null || context.Snapshot == null ||
+                !context.Snapshot.gameStarted || context.Snapshot.saveKey != session.State.activeSaveKey ||
+                !ReferenceEquals(boundWorld, game.save) ||
+                boundSlot != game.save_slot.filename_no_extension || boundSeed != game.save.dungeon_seed)
+                return null;
+            return boundWorld;
+        }
+
+        void TickAgent(float now)
+        {
+            context.AgentCraft.Tick(now);
+            if (context.AgentCraft.TakeInventoryRefreshRequest())
+                nextPoll = 0f;
+            var world = context.AgentCraft.World;
+            int key = (int)overlay.ToggleNotebookKey;
+            if (!ReferenceEquals(world, publishedNotebookWorld) || publishedNotebookKey == null || (int)publishedNotebookKey != key)
+            {
+                publishedNotebookKey = key;
+                publishedNotebookWorld = world;
+                AppDomain.CurrentDomain.SetData(AgentCraftClient.NotebookKey, publishedNotebookKey);
+            }
+            PublishNotebookVisibility();
+        }
+
+        void PublishNotebookVisibility()
+        {
+            bool visible = session.Visible;
+            if (publishedNotebookOpen != null && (bool)publishedNotebookOpen == visible) return;
+            publishedNotebookOpen = visible;
+            AppDomain.CurrentDomain.SetData(AgentCraftClient.NotebookOpen, publishedNotebookOpen);
+        }
+
+        static void ClearPublication(string key, object published)
+        {
+            if (published != null && ReferenceEquals(AppDomain.CurrentDomain.GetData(key), published))
+                AppDomain.CurrentDomain.SetData(key, null);
         }
 
         void BindCurrentWorld()

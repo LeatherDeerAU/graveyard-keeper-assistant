@@ -340,7 +340,8 @@ public sealed class KeeperLoader : BaseUnityPlugin
     {
 #if !KEEPER_RELEASE
         KeyCode reloadKey = reloadRuntime.Value;
-        if (reloadKey != KeyCode.None && Event.current.type == EventType.KeyDown && Event.current.keyCode == reloadKey)
+        if (reloadKey != KeyCode.None && Event.current.type == EventType.KeyDown && Event.current.keyCode == reloadKey &&
+            (reloadKey != KeyCode.F9 || !(AppDomain.CurrentDomain.GetData("local.keeper.agent.craft.v1") is Func<object, string, string>)))
         {
             force = true;
             Event.current.Use();

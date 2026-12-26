@@ -1,0 +1,18 @@
+[
+  {
+    "id": "cancel",
+    "screen": "recipe-craft",
+    "language": "ru",
+    "percent": 125,
+    "item": "meal:baked_meat",
+    "quantity": 2,
+    "agentRecipe": "baked_meat",
+    "agentOrder": "cancel",
+    "agentExpect": {
+      "meal:baked_meat": 0,
+      "flesh": 0,
+      "raw_meat_sliced": 0,
+      "stick": 0
+    }
+  }
+]

@@ -9,6 +9,7 @@ using KeeperAssistantMod.Persistence;
 using KeeperAssistantMod.Runtime;
 using KeeperAssistantMod.UI;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 public static class RuntimeLifecycleTests
@@ -32,9 +33,30 @@ public static class RuntimeLifecycleTests
         Directory.CreateDirectory(root);
         CheckBackoff();
         var disabled = new AssistantRuntime(root, logs.Add, null);
+        Assert(AppDomain.CurrentDomain.GetData(AgentCraftClient.NotebookKey) == null,
+            "candidate initialization does not publish a notebook key");
+        Assert(AppDomain.CurrentDomain.GetData(AgentCraftClient.NotebookOpen) == null,
+            "candidate initialization does not publish visibility");
         Time.realtimeSinceStartup = 0;
         disabled.Tick();
+        Assert((int)AppDomain.CurrentDomain.GetData(AgentCraftClient.NotebookKey) == (int)KeyCode.F8,
+            "active runtime publishes the effective notebook key from its first tick");
+        Assert((bool)AppDomain.CurrentDomain.GetData(AgentCraftClient.NotebookOpen),
+            "active runtime publishes its initial notebook visibility");
+        OverlayWindow.Last.session.Visible = false;
+        disabled.Render();
+        Assert(!(bool)AppDomain.CurrentDomain.GetData(AgentCraftClient.NotebookOpen),
+            "closing the notebook publishes visibility without waiting for another tick");
+        OverlayWindow.Last.session.Visible = true;
+        disabled.ConfigureHotkeys((int)KeyCode.K, (int)KeyCode.F7);
+        disabled.Tick();
+        Assert((int)AppDomain.CurrentDomain.GetData(AgentCraftClient.NotebookKey) == (int)KeyCode.K,
+            "rebinding publishes the updated notebook key");
         Assert(SnapshotExporter.published == 0 && disabled.TryStop(), "default runtime collects without publishing JSON");
+        Assert(AppDomain.CurrentDomain.GetData(AgentCraftClient.NotebookKey) == null,
+            "stopping removes the published notebook key");
+        Assert(AppDomain.CurrentDomain.GetData(AgentCraftClient.NotebookOpen) == null,
+            "stopping removes published notebook visibility");
         VerifyHotkeyConfiguration(root, logs.Add);
         var runtime = new AssistantRuntime(root, logs.Add, null, true);
         var title = StorageTitleEditor.Last;
@@ -146,6 +168,7 @@ public static class RuntimeLifecycleTests
         }
         CheckProductionHandoff(root, logs);
         CheckSaleTiming(root, logs);
+        CheckAgentSnapshotRefresh(root, logs);
         runtime = new AssistantRuntime(root, logs.Add, null, true);
         Time.realtimeSinceStartup += 1;
         runtime.Tick();
@@ -302,6 +325,70 @@ public static class RuntimeLifecycleTests
         Assert(runtime.TryStop(), "sales timing fixture shuts down");
     }
 
+    static void CheckAgentSnapshotRefresh(string root, List<string> logs)
+    {
+        MainGame.me = new MainGame { save = new MainGame.Save(), save_slot = new MainGame.SaveSlot { filename_no_extension = "1" } };
+        MainGame.game_started = true;
+        var state = new AgentCraftStatus { status = "running", id = "first", recipe = "roast", item = "roast", planned = 2 };
+        Func<object, string, string> endpoint = (save, json) =>
+        {
+            if ((string)JObject.Parse(json)["op"] == "cancel")
+            {
+                state.status = "cancelled";
+                state.canResume = false;
+                GameSnapshotReader.agentStock++;
+            }
+            return JsonConvert.SerializeObject(state);
+        };
+        AppDomain.CurrentDomain.SetData(AgentCraftClient.EndpointKey, endpoint);
+        var runtime = new AssistantRuntime(Path.Combine(root, "agent-stock"), logs.Add, null);
+        var context = OverlayWindow.Last.context;
+        var recipe = new RecipeDefinition { id = "roast" };
+        recipe.output.Add(new ItemAmount { id = "roast", count = 2 });
+        context.Catalog.Recipes.Add(recipe);
+        try
+        {
+            Time.realtimeSinceStartup = 70;
+            runtime.Tick();
+            var before = context.Snapshot;
+            state.status = "done";
+            state.produced = GameSnapshotReader.agentStock = 2;
+            Time.realtimeSinceStartup = 70.1f;
+            runtime.Tick();
+            Assert(ReferenceEquals(before, context.Snapshot), "completion is sampled by the rate-limited Agent poll");
+            Time.realtimeSinceStartup = 70.5f;
+            runtime.Tick();
+            var done = context.Snapshot;
+            Assert(!ReferenceEquals(before, done) && done.inventoryIndex.InBackpack("roast") == 2,
+                "observing completion publishes actual backpack stock before the normal one-second interval");
+            state.detail = "same completed order, updated details";
+            Time.realtimeSinceStartup = 70.95f;
+            runtime.Tick();
+            Assert(ReferenceEquals(done, context.Snapshot), "repeated terminal status does not refresh the world again");
+
+            state.id = "second";
+            state.status = "stopped";
+            state.canResume = true;
+            Time.realtimeSinceStartup = 71.4f;
+            runtime.Tick();
+            Assert(context.AgentCraft.Command("cancel", context.AgentCraft.Status), "cancel can return its result synchronously");
+            Time.realtimeSinceStartup = 71.41f;
+            runtime.Tick();
+            var cancelled = context.Snapshot;
+            Assert(!ReferenceEquals(done, cancelled) && cancelled.inventoryIndex.InBackpack("roast") == 3,
+                "synchronous cancellation requests one immediate snapshot through the collector");
+            Time.realtimeSinceStartup = 71.85f;
+            runtime.Tick();
+            Assert(ReferenceEquals(cancelled, context.Snapshot), "polling the same cancellation does not collect twice");
+        }
+        finally
+        {
+            AppDomain.CurrentDomain.SetData(AgentCraftClient.EndpointKey, null);
+            GameSnapshotReader.agentStock = 0;
+            runtime.TryStop();
+        }
+    }
+
     static void CheckProductionHandoff(string root, List<string> logs)
     {
         root = Path.Combine(root, "craft");
@@ -452,7 +539,7 @@ namespace KeeperAssistantMod.Game
     }
     public class GameSnapshotReader
     {
-        public static int saleReads, saleStock;
+        public static int saleReads, saleStock, agentStock;
         public static ItemSaleSnapshot lastSale;
         public void ReadSales(GameSnapshot snapshot, KeeperRecipes.Page page)
         {
@@ -467,6 +554,8 @@ namespace KeeperAssistantMod.Game
         {
             if (saleStock > 0)
                 snapshot.stores.Add(new Store { items = { new ItemAmount { id = "wheat_crop", count = saleStock } } });
+            if (agentStock > 0)
+                snapshot.inventory.Add(new ItemAmount { id = "roast", count = agentStock });
         }
     }
     public class StorageTitleEditor
@@ -538,7 +627,9 @@ namespace KeeperAssistantMod.UI
         public readonly OverlayPresentation Presentation = new OverlayPresentation();
         public GameSnapshot Snapshot;
         public string Error;
-        public OverlayContext(AssistantSession s, object c, object l, object i, object q) { Session = s; }
+        internal AgentCraftClient AgentCraft;
+        public readonly RecipeCatalogReader Catalog;
+        public OverlayContext(AssistantSession s, RecipeCatalogReader c, object l, object i, object q) { Session = s; Catalog = c; }
     }
     public class OverlayPresentation
     {
@@ -551,12 +642,13 @@ namespace KeeperAssistantMod.UI
         public Func<int[][], string> SaveReport;
         public void ResetReport() { }
         public readonly AssistantSession session;
+        public readonly OverlayContext context;
         public bool suspended, disposed, failDispose;
         public int renders;
         public int NavigationButton;
         public KeyCode ToggleNotebookKey;
         public Action pending;
-        public OverlayWindow(OverlayContext context) { Last = this; session = context.Session; }
+        public OverlayWindow(OverlayContext context) { Last = this; this.context = context; session = context.Session; }
         public void RestoreReview(string handoff) { }
         public string CaptureReview(string handoff) { return handoff; }
         public void CapturePosition() { }

@@ -246,6 +246,7 @@ public sealed partial class NotebookCapture : INotebookCapture
             c.screen == "recipe-uses" ? KeeperRecipes.Page.Section.Uses : KeeperRecipes.Page.Section.Craft;
         var index = context.Catalog.Index;
         var options = index.Options(item);
+        if (c.agentRecipe != null) page.recipe = c.agentRecipe;
         if (c.buildZone != null)
         {
             var site = options.FirstOrDefault(r => r.building && r.buildZones.Contains(c.buildZone));
@@ -255,6 +256,8 @@ public sealed partial class NotebookCapture : INotebookCapture
             applied.Add("site " + c.buildZone);
         }
         var chosen = KeeperRecipes.Selected(options, page);
+        if (c.agentRecipe != null && (chosen == null || chosen.id != c.agentRecipe))
+            throw new InvalidOperationException("Recipe selection failed for " + c.agentRecipe);
         if (c.buildZone != null) Check("blueprint", page.recipe, chosen == null ? null : chosen.id);
         if (c.markStation)
         {

@@ -19,6 +19,19 @@ Load a save. If the notebook is folded, press **F8**. Some Macs require **Fn** f
 
 In **Sell**, compare payouts for the selected quantity and quality. Coins under a name show the buyer's funds. At zero stock you see a reference price. **Uses** counts recipes and buildings. Research and indirect chains appear separately.
 
+## Delegate a recipe with Keeper Agent
+
+The local integration build adds **Delegate** to supported recipes when Keeper Agent is loaded. On the default keys **F8** opens the notebook and **F5** opens the separate Agent panel. With Assistant alone the recipe and goal controls stay as before.
+
+1. Open **Recipes → Craft** and select a method. Use **Delegate** for a one-off order. **+ Goal** still tracks a goal.
+2. Choose **Have** to count existing stock or **Craft more** to make a new batch. Check the actual yield. **Keep in reserve** protects a minimum quantity of one ingredient. Click its name to switch ingredients.
+3. Choose **Preview plan**. The character stays put. Review stations, materials and fuel. This build makes no purchases.
+4. Choose **Prepare only** to stop before the last recipe, when preparation is needed. **Run order** includes the last recipe. The result appears after the game confirms the output in the bag.
+
+If an ingredient is in a chest, open that chest once after loading the save. Close it and preview the plan again. Agent can then list the chest as a source and collect the ingredient after you confirm.
+
+Use **Stop** or **F9** to take over. **Resume** checks what is left. If a cycle has already started, follow the message at the station before resuming. **Cancel order** requires confirmation and leaves completed actions in place. Return from recipe search with **Open order**. **New order** opens an editable draft.
+
 ## Goals and overlay
 
 In a recipe, select **+ Goal**, enter a quantity and choose what counts.

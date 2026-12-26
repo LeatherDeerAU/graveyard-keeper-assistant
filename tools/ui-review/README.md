@@ -41,6 +41,22 @@ python3 scripts/keeper.py check
 - For linker error `unknown architecture arm64e.x1` on SDK 27.0, select a compatible installed SDK with `SDKROOT`. The test Mac used `export SDKROOT="$(xcrun --sdk macosx26.5 --show-sdk-path)"`.
 - Some scenarios need specific progress. `rd-budget-ru` needs a known station zone. An early save can correctly show an empty screen and fail the assertion. Inspect `results.json` and the PNG. Use `calendar-ru` and `tomorrow-ru` to compare saves without that assumption.
 
+### Test a craft order on macOS
+
+Use the optional local Agent build with a disposable copy of a slot and its matching `.info`. Pick one [order case](capture/cases-orders/) per launch. Make sure its recipe, expected inventory changes and available stations match your copy. Never point a run at personal saves. Specify an existing directory for temporary sandbox files.
+
+```sh
+./keeper-qa --single --strict --save "$COPY/25.dat" --sandbox-parent "$WORK" \
+  --agent-plugin "$AGENT/Agent.dll" --after "$RUNTIME" --assistant-loader "$BUILD/KeeperLoader.dll" \
+  --cases tools/ui-review/capture/cases-orders/meat.json --output "$WORK/meat-report"
+```
+
+`RUNTIME` is the path to the exact development runtime DLL. Omit `--assistant-loader` to compile the loader from source. Use trusted DLLs only. The driver selects the recipe and fills numeric fields. It calls visible Unity buttons through the capture probe. It does not simulate physical clicks or keys. Each order uses real game resources. The harness checks position and spending during preview, the final inventory deltas and the wallet. Inspect the screenshots, `*-order.jsonl` and DLL hashes in `capture-job.json`.
+
+The test slot used eight red apples, sixteen sticks, one piece of flesh, a cooking table and an oven. `manual` and `fuel` interrupt just after the first debit. `reopen` leaves the recipe and returns from search. `narrow` checks English at 200%. `nails` expects a refusal on a save without an anvil. To compare Assistant on its own run `--base <revision> --case order-card-ru,order-card-en,draft-ru,draft-en --verify-repeat --strict` with the same save copy and no Agent.
+
+In [fromchest](capture/cases-orders/fromchest.json) the player starts with exactly one piece of flesh. The setup uses the game's chest window to move it to the nearest available chest within 160 game units. This requires a chest with no flesh and a free slot. Only this execution case requests the move with `agentStoreBefore`. The order starts with no flesh in the bag. Check `chest-before-order.png`, `chest.jsonl` and the withdrawal frame. The test verifies both inventories before the move, after storage, on collection and after cooking.
+
 ## Automatic capture on Windows
 
 Use CPython 3.12+ with Pillow, NTFS for the temporary directory, .NET Framework with a C# 5 compiler, BepInEx 5 x86 and a matching copied `.dat`/`.info` pair. A separate process runs in the temporary directory with a loader built from current sources, BepInEx core, executables and the copied slot. Junctions to the real `Graveyard Keeper_Data` and `MonoBleedingEdge` folders are used read-only. Even on exceptions, cleanup removes junctions first and compares original filenames, sizes and modification times.

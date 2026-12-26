@@ -2,7 +2,7 @@
 
 **English** · [Русский](ru/USER_FLOWS.md)
 
-Press F8 to open the notebook. These examples use mod 0.5.0 and Graveyard Keeper 1.407 on a copy of a save with preset chest names, quantities and crafting progress. Your stock and schedule may differ. Follow the links in the steps for English screenshots. The full [English gallery](nexus/en/nexus-draft.html) is available offline. Most of the detailed examples below use Russian game screens.
+Press F8 to open the notebook. The 0.5.0 examples use Graveyard Keeper 1.407 and a save copy with preset chest names, quantities and crafting progress. The optional Agent walkthrough uses the development build and actual inventory changes. Your stock and schedule may differ. Follow the links in the steps for English screenshots. The full [English gallery](nexus/en/nexus-draft.html) is available offline. Most of the detailed examples below use Russian game screens.
 
 ## Which chest holds my items?
 
@@ -71,6 +71,16 @@ Five batches of four carrot cutlets produced 20. Eating them leaves the count un
 ## Do I have enough wood for two orders?
 
 Open Now → Goals → Shared materials → [Show estimate](nexus/en/gallery/07-budget.jpg). Fences and crosses need 6 + 8 planks. Four of your ten are in the garden. Pick them up and craft four more. Select the planks to find chests, then choose Back to estimate.
+
+## How do I delegate part of a recipe?
+
+With the optional local Agent build, open **Baked meat → Craft → Delegate**. Choose **Craft more**, enter **2** and preview the plan. On a save with one piece of flesh, a cooking table, an accessible oven and enough sticks, the plan shows both stations. **Prepare only** leaves one raw sliced meat in the bag. **Run order** also fires the oven. In the test save the oven used ten sticks for two portions. Check your own fuel line before starting.
+
+For a missing station, follow the technology or blueprint link and check the plan again. For a stopped order, open it from recipe search and resume only after checking the reason. See [order controls](USAGE.md#delegate-a-recipe-with-keeper-agent).
+
+![The order shows the cooking table, the oven and the cost of fuel](product/screenshots/routes/order-plan-en.webp)
+
+![Prepare only leaves one portion of raw sliced meat in the bag](product/screenshots/routes/order-result-en.webp)
 
 ## What can I craft from my backpack?
 

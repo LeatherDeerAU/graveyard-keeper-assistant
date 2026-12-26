@@ -16,7 +16,8 @@ namespace KeeperAssistantMod.UI
         public readonly GUIStyle StationCard, IngredientCard, InfoBanner, BuyerCard, DisclosureBar, RelatedBar;
         public readonly GUIStyle RowButton, RowButtonActive, RowActionButton, RowRecipeChip, PinButton, PinButtonActive;
         public readonly GUIStyle SalesPlaceInline;
-        public readonly GUIStyle FormulaLabel, ReadyLabel, SourceLabel, ShortageDetail, CraftHint, NeutralCount;
+        public readonly GUIStyle FormulaLabel, ReadyLabel, SourceLabel, ShortageDetail, CraftHint, NeutralCount, OrderDetail;
+        public readonly GUIStyle OrderTitle, OrderReady, OrderStation, OrderMode, OrderSecondary, OrderLabel, OrderMeta;
         public readonly GUIStyle SalesAmount, SalesAmountCaption, SalesStockCaption, SalesInput, SalesSlider, SalesSliderThumb, SalesSliderMark;
         public readonly GUIStyle SalesSummary, SalesBuyer, SalesBuyerLink, SalesFunds;
         public readonly GUIStyle SalesSecondaryDisclosure, SalesRow, SalesMetaRight;
@@ -70,6 +71,17 @@ namespace KeeperAssistantMod.UI
             NeutralCount = theme.Text(14, NotebookPalette.Muted, true);
             NeutralCount.alignment = TextAnchor.MiddleRight;
             FormulaLabel = new GUIStyle(Title) { alignment = TextAnchor.MiddleLeft };
+            OrderDetail = theme.Text(13, NotebookPalette.Ink);
+            OrderDetail.wordWrap = true;
+            OrderTitle = theme.Text(15, NotebookPalette.Ink, true);
+            OrderTitle.wordWrap = true;
+            OrderReady = theme.Text(15, NotebookPalette.Success, true);
+            OrderReady.wordWrap = true;
+            OrderStation = theme.Text(13, NotebookPalette.Muted);
+            OrderStation.alignment = TextAnchor.MiddleRight;
+            OrderStation.wordWrap = true;
+            OrderLabel = new GUIStyle(OrderDetail) { wordWrap = false, alignment = TextAnchor.MiddleLeft };
+            OrderMeta = new GUIStyle(OrderStation) { wordWrap = false, alignment = TextAnchor.MiddleLeft };
             StationTitle = theme.Text(15, NotebookPalette.Ink, true);
             PlaceHeading = new GUIStyle(StationTitle) { alignment = TextAnchor.MiddleLeft };
             CurrentItem = theme.Text(14, NotebookPalette.Ink, true);
@@ -119,6 +131,7 @@ namespace KeeperAssistantMod.UI
             SegmentIdle.padding = theme.Padding(10, 0);
             SegmentIdle.fixedHeight = theme.Px(24);
             SegmentActive = new GUIStyle(SegmentIdle);
+            OrderMode = new GUIStyle(SegmentIdle) { fontStyle = FontStyle.Bold };
             SegmentActive.fontStyle = FontStyle.Bold;
             SegmentActive.normal.textColor = SegmentActive.hover.textColor = NotebookPalette.Amber;
             SegmentActive.normal.background = SegmentActive.hover.background =
@@ -131,6 +144,7 @@ namespace KeeperAssistantMod.UI
 
             RowButton = theme.FlatButton(NotebookPalette.RowHover, NotebookPalette.SteelEdge, 12, 10, 0, NotebookPalette.Ink);
             RowButton.fixedHeight = theme.Px(26);
+            OrderSecondary = new GUIStyle(RowButton) { fixedHeight = theme.Px(28) };
             RowButtonActive = theme.FlatButton(NotebookPalette.Action, NotebookPalette.AmberEdge, 12, 10, 0, NotebookPalette.Amber, true);
             RowButtonActive.fixedHeight = theme.Px(26);
             RowActionButton = theme.FlatButton(NotebookPalette.Action, NotebookPalette.AmberEdge, 12, 12, 0, NotebookPalette.Section, true);

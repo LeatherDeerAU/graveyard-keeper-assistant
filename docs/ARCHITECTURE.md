@@ -26,6 +26,12 @@ Start in [src/](../src). Find the rule you want to change, then follow the data 
 | Diagnostics | `Host/KeeperDiagnostics` and `DiagnosticFiles` → `Features/Goals/BudgetReplay`. [Replay a calculation](DIAGNOSTICS.md#reproduce-a-material-allocation) |
 | Persistence and exports | [Persistence](../src/Persistence) manages player files. `Core/ExportCopy` → `Runtime/SnapshotExporter` writes [diagnostic snapshots](DATA.md#json-exports) |
 
+## Optional craft orders
+
+`AgentCraftClient` resolves the in-process delegate `local.keeper.agent.craft.v1` from the current AppDomain. Both sides check the current save object. Agent builds the plan on the game thread. The notebook submits a recipe, mode, amount, batch yield and optional reserve. Only a separate command carrying the reviewed ID can start preparation or execution. A status poll can reattach after a runtime reload. It never submits a recipe. A save change discards the client state.
+
+The notebook publishes its key and visibility while loaded. With the default key, Agent moves its panel to F5 and hides it while the notebook is open. F9 stops active work. Assistant also works without Agent. The loader contract and save format are unchanged.
+
 ## Change boundaries
 
 - In [Sources.props](../Sources.props), `CoreSource` holds Unity-independent logic, `RuntimeSource` contains game adapters and UI, `HostSource` covers the loader and `UiReviewSource` covers UI comparison.

@@ -25,7 +25,8 @@ namespace KeeperAssistantMod.Features.Recipes
         bool BatchTable { get { return targets != null; } }
         bool PerBatchColumn { get { return BatchTable && Presentation.NotebookWidth >= 660; } }
 
-        void DrawPinAction(KeeperRecipes.Page page, Recipe chosen, ItemAmount output, IGoalsPanelState goals, ResourceGoal pinned, bool stepCandidate)
+        void DrawPinAction(KeeperRecipes.Page page, Recipe chosen, ItemAmount output, IGoalsPanelState goals, ResourceGoal pinned,
+            bool stepCandidate, bool agentBelow)
         {
             if (chosen != null && output != null && goals != null)
             {
@@ -44,19 +45,21 @@ namespace KeeperAssistantMod.Features.Recipes
                     }
                     GUILayout.Space(Px(12));
                 }
+                if (!agentBelow) DrawAgentEntry(page, chosen, output, pinned, 48);
                 string pinLabel = stepCandidate ? T("goals.pinSeparate") : T("ui.pin");
                 if (pinned != null) pinLabel = T("ui.pinned", pinned.quantity);
-                bool editing = pinPage == page;
+                bool editing = pinPage == page && !agentDraft;
                 if (editing) pinLabel += " " + NotebookLayout.DisclosureMark(true);
-                var pinStyle = editing || pinned != null ? RecipeStyle.PinButtonActive : stepCandidate ? RecipeStyle.RowButton : RecipeStyle.PinButton;
+                var pinStyle = editing || pinned != null ? RecipeStyle.PinButtonActive : stepCandidate || CanDelegate ? RecipeStyle.RowButton : RecipeStyle.PinButton;
                 if (DrawCenteredButton(pinLabel, pinStyle, headerHeight, Px(30)))
                 {
-                    if (pinPage != null) DeferUiChange(() => pinPage = null);
+                    if (editing) DeferUiChange(CloseDraft);
                     else if (pinned != null)
                         DeferUiChange(() => { goals.ActivateGoal(pinned.id); goals.OpenGoals(); });
                     else if (ResourceGoals.SupportsCraftOnly(chosen))
                         DeferUiChange(() =>
                         {
+                            CloseDraft();
                             pinPage = page;
                             pinDraftRecipe = chosen;
                             pinDraftItem = output.id;

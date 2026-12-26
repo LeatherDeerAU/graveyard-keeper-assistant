@@ -21,6 +21,53 @@ def scenario(**changes):
 
 
 class ScenarioTests(unittest.TestCase):
+    def test_checked_in_agent_cases_are_independent(self):
+        samples = Path(__file__).parent / "cases-orders"
+        paths = sorted(samples.glob("*.json"))
+        self.assertTrue(paths)
+        for path in paths:
+            with self.subTest(case=path.stem):
+                args = SimpleNamespace(group="", changed=False, file="", case="", cases=path,
+                                       lang=None, opaque_hud=False, agent_plugin=Path("Agent.dll"))
+                cases = read_cases(args)
+                self.assertEqual([case["id"] for case in cases], [path.stem])
+                self.assertTrue(cases[0]["agentOrder"])
+
+    def test_chest_requires_execution_and_both_balances(self):
+        order = scenario(screen="recipe-craft", item="bread", agentRecipe="bake", quantity=2, agentOrder="execute",
+                         agentStoreBefore="flour", agentExpect={"bread": 2, "flour": 0})
+        validate_state(order)
+        for patch in ({"agentOrder": "preview"}, {"agentOrder": "cancel"}, {"agentOrder": "resume"},
+                      {"agentStoreBefore": ""}, {"agentStoreBefore": "bread"}, {"agentStoreBefore": 1},
+                      {"agentExpect": {"flour": 0}}, {"agentExpect": {"flour": -1, "bread": 2}},
+                      {"agentExpect": {"bread": 2}}, {"agentExpect": {"flour": 0, "bread": 0}}):
+            with self.subTest(patch=patch), self.assertRaises(ValueError):
+                validate_state(dict(order, **patch))
+
+    def test_orders_need_explicit_plugin_one_clean_copy_and_exact_changes(self):
+        order = scenario(screen="recipe-craft", item="bread", agentRecipe="bake", quantity=2, agentOrder="execute",
+                         agentExpect={"bread": 2, "flour": -1})
+        validate_state(order)
+        validate_state(dict(order, agentOrder="resume", agentStopAfter="flour", goalMode="have"))
+        validate_state(dict(order, agentOrder="reopen"))
+        for patch in ({"agentOrder": "typo"}, {"agentRecipe": ""}, {"agentExpect": {}},
+                      {"agentExpect": {"flour": False}}, {"agentReserve": -1}, {"agentStopAfter": "bread"},
+                      {"agentOrder": "resume", "agentStopAfter": "bread"}, {"fixture": {}},
+                      {"pinDraft": True}, {"location": "home"}, {"screen": "calendar"}):
+            with self.assertRaises(ValueError, msg=str(patch)):
+                validate_state(dict(order, **patch))
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "orders.json"
+            args = SimpleNamespace(group="", changed=False, file="", case="", cases=path, lang=None, opaque_hud=False)
+            path.write_text(json.dumps([order]))
+            with self.assertRaisesRegex(ValueError, "agent-plugin"):
+                read_cases(args)
+            args.agent_plugin = Path(folder) / "Agent.dll"
+            self.assertEqual(read_cases(args), [order])
+            path.write_text(json.dumps([order, dict(order, id="second")]))
+            with self.assertRaisesRegex(ValueError, "one case"):
+                read_cases(args)
+
     def test_registered_fixtures(self):
         groups, cases = registry()
         self.assertEqual(len(groups["states"]["cases"]), 20)

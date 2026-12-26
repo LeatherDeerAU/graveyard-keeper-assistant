@@ -2,6 +2,7 @@ using KeeperAssistantMod.Core;
 using KeeperAssistantMod.Game;
 using KeeperAssistantMod.Persistence;
 using KeeperAssistantMod.Features.Quests;
+using KeeperAssistantMod.Features.Recipes;
 
 namespace KeeperAssistantMod.UI
 {
@@ -13,6 +14,7 @@ namespace KeeperAssistantMod.UI
         public readonly OverlayPresentation Presentation;
         public GameSnapshot Snapshot;
         public string Error;
+        internal AgentCraftClient AgentCraft;
         public OverlayContext(AssistantSession session, RecipeCatalogReader catalog, ItemLabels labels, ItemIcons icons, QuestGuideService quests)
         {
             Session = session;

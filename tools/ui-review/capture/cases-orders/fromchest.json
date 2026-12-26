@@ -1,0 +1,19 @@
+[
+  {
+    "id": "fromchest",
+    "screen": "recipe-craft",
+    "language": "ru",
+    "percent": 125,
+    "item": "meal:baked_meat",
+    "quantity": 2,
+    "agentRecipe": "baked_meat",
+    "agentOrder": "execute",
+    "agentStoreBefore": "flesh",
+    "agentExpect": {
+      "meal:baked_meat": 2,
+      "flesh": 0,
+      "raw_meat_sliced": 0,
+      "stick": -10
+    }
+  }
+]

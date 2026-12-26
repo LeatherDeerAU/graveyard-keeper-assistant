@@ -89,6 +89,8 @@ def prepare(args, root):
     bep = root / "BepInEx"
     plugins = bep / "plugins"
     plugins.mkdir()
+    if getattr(args, "agent_plugin", None):
+        shutil.copyfile(args.agent_plugin, plugins / "Agent.dll")
     fixture = root / "fixture"
     fixture.mkdir()
     for ext in (".dat", ".info"):
@@ -110,7 +112,12 @@ def prepare(args, root):
     refs.extend(bep / "core" / n for n in ("BepInEx.dll", "0Harmony.dll"))
     packaged = bool(getattr(args, "package", None))
     if MAC:
-        mac.prepare_loader(args.repo, plugins, managed, refs, packaged)
+        local_loader = getattr(args, "assistant_loader", None)
+        mac.prepare_loader(args.repo, plugins, managed, refs, packaged or local_loader is not None)
+        if local_loader is not None:
+            target = plugins / "KeeperAssistant/KeeperLoader.dll"
+            target.parent.mkdir()
+            shutil.copyfile(local_loader, target)
     elif not packaged:
         host = ET.parse(args.repo / "Sources.props").findall("./ItemGroup/HostSource")
         compile_dll(plugins / "KeeperLoader.dll", [args.repo / node.attrib["Include"] for node in host],
@@ -120,7 +127,8 @@ def prepare(args, root):
         target.parent.mkdir()
         shutil.copyfile(args.release_loader, target)
     plugin = plugins / "CapturePlugin.dll"
-    compile_dll(plugin, [HERE / name for name in ("CapturePlugin.cs", "WorldClock.cs", "WorldLocation.cs", "TextAudit.cs", "ButtonProbe.cs")], refs)
+    compile_dll(plugin, [HERE / name for name in ("CapturePlugin.cs", "WorldClock.cs", "WorldLocation.cs", "TextAudit.cs",
+                                                "ButtonProbe.cs", "AgentOrderCapture.cs", "OrderChestSetup.cs")], refs)
     return data, refs, plugin
 
 
@@ -192,6 +200,9 @@ def read_cases(args, index=None, full=False):
             raise ValueError(f"Invalid filter: {case}")
         if "phase" in case and case["phase"] not in screen_map.PHASE_ORDER:
             raise ValueError(f"Invalid phase: {case}")
+    if any(c.get("agentOrder") for c in cases):
+        if not getattr(args, "agent_plugin", None) or len(cases) != 1:
+            raise ValueError("An Agent order requires --agent-plugin and one case per save copy")
     return cases
 
 
@@ -220,6 +231,10 @@ def make_job(args, output, data, refs, plugin, baseline=None):
     job = dict(output=str(output), probes=len(getattr(args, "methods", [])), passes=passes, cases=args.scenarios, scan=args.scan,
                width=args.width, height=args.height, baseline=baseline,
                saveSha256=checksum(data.parents[1] / "fixture/25.dat"))
+    if getattr(args, "agent_plugin", None):
+        job["agentSha256"] = checksum(data.parent / "plugins/Agent.dll")
+        if getattr(args, "assistant_loader", None):
+            job["loaderSha256"] = checksum(data.parent / "plugins/KeeperAssistant/KeeperLoader.dll")
     if getattr(args, "package", None):
         job["embedded"] = embedded
         job["loaderSha256"] = checksum(data.parent / "plugins/KeeperAssistant" / args.release_loader.name)
@@ -560,6 +575,9 @@ def main():
     parser.add_argument("--width", type=int, default=2048 if MAC else 2560)
     parser.add_argument("--height", type=int, default=1280 if MAC else 1440)
     parser.add_argument("--single", action="store_true", help="Capture only the current build")
+    parser.add_argument("--agent-plugin", type=Path, help="Also load a trusted local Agent.dll in the silent macOS --single sandbox")
+    parser.add_argument("--assistant-loader", type=Path, help="Run the same dev loader as the local Agent test bundle")
+    parser.add_argument("--sandbox-parent", type=Path, help="Temporary build and game copy directory on macOS")
     parser.add_argument("--scan", action="store_true", help="Record a six-day NPC trace with the current build")
     parser.add_argument("--verify-repeat", action="store_true")
     parser.add_argument("--opaque-hud", action="store_true", help="Set goal HUD opacity to 100 for goal-hud cases")
@@ -587,6 +605,13 @@ def main():
     parser.add_argument("--watch", action="store_true", help="Rebuild on source edits in the same game session")
     args = parser.parse_args()
     set_language(args.report_lang)
+    if args.agent_plugin and (not MAC or not args.single or not args.agent_plugin.is_file() or
+                              any((args.scan, args.mode, args.watch, args.audit, args.package, args.recheck))):
+        parser.error("--agent-plugin requires a local DLL and a single macOS sandbox run")
+    if args.assistant_loader and (not args.agent_plugin or not args.after or not args.assistant_loader.is_file()):
+        parser.error("--assistant-loader needs a trusted local loader, --agent-plugin and --after")
+    if args.sandbox_parent and (not MAC or not args.sandbox_parent.is_dir()):
+        parser.error("--sandbox-parent requires an existing macOS directory")
     if args.package:
         if any((args.before, args.after, args.single, args.mode, args.watch, args.audit, args.scan, args.recheck)):
             parser.error("--package runs a standalone comparison of the packaged binaries with themselves")
@@ -682,7 +707,7 @@ def main():
     args.output = args.output or review / (time.strftime("ui-%Y%m%d-%H%M%S-") + str(os.getpid()))
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
-    temp = screen_map.REPO / ".cache" if MAC else None
+    temp = (args.sandbox_parent or screen_map.REPO / ".cache") if MAC else None
     if temp:
         temp.mkdir(exist_ok=True)
     passed = True

@@ -175,6 +175,7 @@ namespace KeeperAssistantMod.UI
                 npcOverlay.OpenQuestMap, () => npcOverlay.CanOpenMap, npcNavigation, Context.Catalog.Index);
             recipesPanel = new KeeperAssistantMod.Features.Recipes.RecipesPanel(Presentation, Context.Session, Context.Session,
                 Context.Catalog.Index, OpenTechnology, npcNavigation, npcOverlay.OpenMap, () => npcOverlay.CanOpenMap);
+            recipesPanel.AgentCraft = Context.AgentCraft;
             goalMarkers = new GoalWorldMarkers(Presentation, Context.Session);
             goalsPanel = new KeeperAssistantMod.Features.Goals.GoalsPanel(Presentation, Context.Session, Context.Catalog.Index);
             goalsPanel.StartGoal = OpenGoalCatalog;

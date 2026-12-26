@@ -19,6 +19,7 @@ Thumbs.db
 !/tools/nexus-gallery/cases.json
 !/tools/nexus-gallery/package.json
 !/tools/ui-review/capture/cases-*.json
+!/tools/ui-review/capture/cases-orders/*.json
 !/tools/ui-review/capture/screen-map.json
 !/tools/ui-review/capture/report.ru.json
 *.log

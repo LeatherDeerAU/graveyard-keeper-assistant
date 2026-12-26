@@ -154,6 +154,16 @@ public static class LoaderLifecycleTests
         Assert(notebook.Value == KeyCode.F8 && world.Value == KeyCode.F7 && reload.Value == KeyCode.F9, "first launch binds F8, F7 and F9");
         Assert(host.Logger.LastInfo.Contains("notebook F8, world labels F7, reinitialize F9, inspect F6"), "startup log records all configured keys");
         Assert(Press(host, KeyCode.F9), "default F9 requests a reload");
+        AppDomain.CurrentDomain.SetData("local.keeper.agent.craft.v1", (Func<object, string, string>)((save, request) => ""));
+        try
+        {
+            Assert(!Press(host, KeyCode.F9), "an Agent endpoint gets F9 without a forced reload");
+            reload.Value = KeyCode.R;
+            Assert(Press(host, KeyCode.R), "a custom reload key still works while Agent owns F9");
+            reload.Value = KeyCode.F9;
+        }
+        finally { AppDomain.CurrentDomain.SetData("local.keeper.agent.craft.v1", null); }
+        Assert(Press(host, KeyCode.F9), "unregistering Agent restores the default reload key");
         reload.Value = KeyCode.None;
         Assert(!Press(host, KeyCode.F9) && !Press(host, KeyCode.None), "None disables the reload shortcut");
         host.Config.Get<int>("Hotkeys", "NavigateNotebook").Value = -1;

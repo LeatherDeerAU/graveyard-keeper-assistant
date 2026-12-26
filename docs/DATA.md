@@ -8,6 +8,8 @@
 
 ## When to recompute
 
+The optional Agent client polls the current save every 0.4 seconds. It keeps an unchanged response by reference. A terminal order result triggers one inventory refresh, including a refusal after confirmation. A preview refusal stays in the editable draft. Closing the recipe leaves the order in Agent. The client clears status and receipt state on a save change.
+
 | Owner | Invalidation and update rules |
 |---|---|
 | `RecipeCatalogReader.Generation` | Save object, technologies, perks or language changed. Rebuild names, search, methods and `RecipeIndex.MethodKey`. For station supplies check `stationCostOnly` and `stationResourceName`. Allow for uncertainty in older exports |

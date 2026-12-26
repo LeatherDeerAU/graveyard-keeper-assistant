@@ -70,6 +70,7 @@ $build = ./scripts/windows/Build.ps1 -CheckOnly -Loader -PassThru
 | `LanguagePackTests` | Переводы и подстановки |
 | `BudgetReplayTests` | Повтор расчёта по числовым примерам |
 | `ResourceGoalTests` | Цели, смета, зоны и источники |
+| `AgentCraftClientTests` | Подключение Agent, условия заказа, состояние и продолжение |
 | `PlannerTests` | Расчёт планов и зависимостей |
 | `LegacyPlanningTests` | Совместимость старых планов |
 | `CarriedInventoryTests` | Рюкзак, сумки и дубли предметов |

@@ -12,6 +12,7 @@
     <CoreSource Include="src/Core/ExportCopy.cs" />
     <CoreSource Include="src/Features/Recipes/RecipeIndex.cs" />
     <CoreSource Include="src/Features/Recipes/RecipeGathering.cs" />
+    <CoreSource Include="src/Features/Recipes/AgentCraftClient.cs" />
     <CoreSource Include="src/Features/Recipes/ConstructionSites.cs" />
     <CoreSource Include="src/Features/Recipes/RecipeApplications.cs" />
     <CoreSource Include="src/Features/Recipes/RecipeChain.cs" />
@@ -118,6 +119,8 @@
     <RuntimeSource Include="src/Features/Recipes/RecipesPanel.cs" />
     <RuntimeSource Include="src/Features/Recipes/RecipesPanel.Catalog.cs" />
     <RuntimeSource Include="src/Features/Recipes/RecipesPanel.GoalPreview.cs" />
+    <RuntimeSource Include="src/Features/Recipes/RecipesPanel.AgentCraft.cs" />
+    <RuntimeSource Include="src/Features/Recipes/RecipesPanel.OrderSteps.cs" />
     <RuntimeSource Include="src/Features/Recipes/RecipesPanel.Gathering.cs" />
     <RuntimeSource Include="src/Features/Recipes/RecipesPanel.Construction.cs" />
     <RuntimeSource Include="src/Features/Recipes/ItemSalesPanel.cs" />
@@ -171,6 +174,10 @@
     <KeeperTest Include="ResourceGoalTests">
       <ExtraSource />
       <EntryPoint>ResourceGoalTests</EntryPoint>
+      <UsesCatalog>false</UsesCatalog>
+    </KeeperTest>
+    <KeeperTest Include="AgentCraftClientTests">
+      <EntryPoint>AgentCraftClientTests</EntryPoint>
       <UsesCatalog>false</UsesCatalog>
     </KeeperTest>
     <KeeperTest Include="PlannerTests">

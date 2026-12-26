@@ -1,0 +1,18 @@
+[
+  {
+    "id": "nails",
+    "screen": "recipe-craft",
+    "language": "ru",
+    "percent": 150,
+    "item": "nails",
+    "quantity": 20,
+    "agentRecipe": "nails",
+    "agentOrder": "refuse",
+    "agentExpect": {
+      "nails": 0,
+      "ingot_metal": 0
+    },
+    "agentReserve": 2,
+    "windowWidth": 565
+  }
+]

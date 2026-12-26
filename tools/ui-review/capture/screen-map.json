@@ -100,13 +100,13 @@
   },
   "recipes": {
     "title": "Catalog, crafting, chains and methods",
-    "sources": ["src/Features/Recipes/RecipesPanel*.cs", "src/Features/Recipes/KeeperRecipes.cs", "src/Features/Recipes/ItemKnowledge.cs", "src/Features/Recipes/ItemAvailability.cs", "src/Features/Recipes/StationGuide.cs", "src/Features/Recipes/ConstructionSites.cs", "src/Game/RecipeCatalogReader.cs", "src/Game/CarriedInventoryReader.cs", "src/UI/RecipeTheme.cs", "src/UI/ItemBrowserTheme.cs", "src/Core/CatalogModels.cs", "src/Core/ItemQualities.cs", "src/Localization/KnowledgeText.cs", "src/Features/Recipes/RecipeChain.cs", "src/Features/Recipes/RecipeGathering.cs", "src/Features/Recipes/RecipeIndex.cs"],
-    "cases": ["recipes-all", "recipes-now", "recipes-missing", "recipes-no-station", "ink-search", "ink", "ink-chain", "health-methods", "berry"],
+    "sources": ["src/Features/Recipes/RecipesPanel*.cs", "src/Features/Recipes/AgentCraftClient.cs", "src/Features/Recipes/KeeperRecipes.cs", "src/Features/Recipes/ItemKnowledge.cs", "src/Features/Recipes/ItemAvailability.cs", "src/Features/Recipes/StationGuide.cs", "src/Features/Recipes/ConstructionSites.cs", "src/Game/RecipeCatalogReader.cs", "src/Game/CarriedInventoryReader.cs", "src/UI/RecipeTheme.cs", "src/UI/ItemBrowserTheme.cs", "src/Core/CatalogModels.cs", "src/Core/ItemQualities.cs", "src/Localization/KnowledgeText.cs", "src/Features/Recipes/RecipeChain.cs", "src/Features/Recipes/RecipeGathering.cs", "src/Features/Recipes/RecipeIndex.cs"],
+    "cases": ["recipes-all", "recipes-now", "recipes-missing", "recipes-no-station", "ink-search", "ink", "ink-chain", "health-methods", "berry", "order-card"],
     "guide": ["Catalog, sales and stock"],
-    "flows": ["What can I craft from my backpack?", "What should I bring to the kitchen?", "How do I make ten bottles of ink?", "Where should I build a trunk?"],
-    "screenshots": ["docs/product/screenshots/routes/catalog.webp", "docs/product/screenshots/routes/methods.webp", "docs/product/screenshots/routes/juice.webp", "docs/product/screenshots/routes/kitchen.webp", "docs/product/screenshots/routes/ink-chain.webp", "docs/product/screenshots/yard-box-site.webp", "docs/product/screenshots/garden-box-site.webp"],
+    "flows": ["How do I delegate part of a recipe?", "What can I craft from my backpack?", "What should I bring to the kitchen?", "How do I make ten bottles of ink?", "Where should I build a trunk?"],
+    "screenshots": ["docs/product/screenshots/routes/order-plan-en.webp", "docs/product/screenshots/routes/order-plan-ru.webp", "docs/product/screenshots/routes/order-result-en.webp", "docs/product/screenshots/routes/order-result-ru.webp", "docs/product/screenshots/routes/catalog.webp", "docs/product/screenshots/routes/methods.webp", "docs/product/screenshots/routes/juice.webp", "docs/product/screenshots/routes/kitchen.webp", "docs/product/screenshots/routes/ink-chain.webp", "docs/product/screenshots/yard-box-site.webp", "docs/product/screenshots/garden-box-site.webp"],
     "gallery": ["chain", "ink", "juice", "methods", "acid-recipe", "acid-chain", "acid-pin"],
-    "keys": ["recipes.", "recipe."],
+    "keys": ["recipes.", "recipe.", "agent.craft."],
     "quick": "ink-chain"
   },
   "uses": {

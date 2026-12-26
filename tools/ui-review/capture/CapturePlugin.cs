@@ -57,6 +57,9 @@ public sealed class CaptureCase
     public bool expandFinder, expandDialogue, showHud, hideWindow, worldLabels, pinDraft, markStorage;
     public float scroll, windowWidth = 740, windowHeight = 620;
     public string goalMode, compare, buildZone, experiment;
+    public string agentOrder, agentRecipe, agentStopAfter, agentStoreBefore;
+    public int agentReserve;
+    public Dictionary<string, int> agentExpect;
     public bool markStation;
     public bool pinGoal, opaqueHud;
     public CaptureFixture fixture;
@@ -102,6 +105,7 @@ public sealed class CapturePlugin : BaseUnityPlugin
         public CaptureCase[] cases { get; set; }
     }
     static int width, height;
+    OrderChestSetup orderChest;
     static string fixture;
     readonly Dictionary<string, Assembly> drivers = new Dictionary<string, Assembly>();
     Job job;
@@ -241,6 +245,8 @@ public sealed class CapturePlugin : BaseUnityPlugin
         while (!MainGame.game_started || MainGame.game_starting || MainGame.me.player == null || LoadingGUI.is_shown)
         { CheckDeadline(start, timeout); yield return null; }
         if (MainGame.me.save_slot.filename_no_extension != "25") throw new InvalidOperationException("Unexpected save slot");
+        if (job.cases.Length == 1 && job.cases[0].agentOrder != null)
+            AgentOrderCapture.Install(job.passes.Length);
         // Freeze the world while Update, OnGUI and the real-time collector continue.
         Screen.SetResolution(width, height, false);
         Begin("Size capture window " + Screen.width + "x" + Screen.height + " -> " + width + "x" + height);
@@ -252,6 +258,13 @@ public sealed class CapturePlugin : BaseUnityPlugin
             yield return null;
         }
         Time.timeScale = 0;
+        if (job.cases.Length == 1 && job.cases[0].agentStoreBefore != null)
+        {
+            AgentOrderCapture.Install(job.passes.Length);
+            orderChest = new OrderChestSetup(job.cases[0], job.output);
+            var move = orderChest.Store();
+            while (move.MoveNext()) yield return move.Current;
+        }
         slotOrigin = MainGame.me.player.pos;
         var loader = Chainloader.PluginInfos["local.keeper.loader"].Instance;
         string root = Path.Combine(Paths.BepInExRootPath, "KeeperAssistant");
@@ -463,7 +476,17 @@ public sealed class CapturePlugin : BaseUnityPlugin
                         k = TimeOfDay.me.GetTimeK(), elapsed = elapsed[pass.name] + Time.realtimeSinceStartup - start };
                     File.AppendAllText(journal, JsonConvert.SerializeObject(record) + "\n");
                 }
-                finally { Destroy(texture); driver.Restore(); }
+                finally { Destroy(texture); }
+                try
+                {
+                    if (scenario.agentOrder != null)
+                    {
+                        Begin("Exercise Assistant order " + scenario.id);
+                        var order = new AgentOrderCapture(driver, scenario, directory, orderChest).Run();
+                        while (order.MoveNext()) yield return order.Current;
+                    }
+                }
+                finally { driver.Restore(); }
             }
             elapsed[pass.name] += Time.realtimeSinceStartup - start;
             var cleanup = WorldLocation.Move(null);

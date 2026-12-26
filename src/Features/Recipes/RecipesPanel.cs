@@ -119,12 +119,25 @@ namespace KeeperAssistantMod.Features.Recipes
             var pinned = output == null || goals == null ? null :
                 goals.ResourceGoals.FirstOrDefault(g => !g.completed && g.recipe == chosen.id && g.item == output.id);
             var goal = goals == null ? null : goals.ActiveGoal;
-            if (pinPage != page || pinDraftRecipe != chosen || output == null || pinDraftItem != output.id)
-                pinPage = null;
+            if (pinPage != null && (pinPage != page || pinDraftRecipe != chosen || output == null || pinDraftItem != output.id))
+                CloseDraft();
             bool step = goal != null && output != null && page.stepGoalId == goal.id &&
                 page.stepQuantity > 0 && output.id != goal.item;
-            return DrawRecipeHeader(item, output, snapshot, page, chosen,
-                () => DrawPinAction(page, chosen, output, goals, pinned, step));
+            if (agentCardStatus != null && agentCardStatus.IsBusy)
+                return DrawRecipeHeader(item, output, snapshot, page, chosen, null);
+            if (agentCardOutcome || agentDraft && pinPage == page)
+                return DrawRecipeHeader(item, output, snapshot, page, chosen, DrawOrderBack);
+            bool agentBelow = CanDelegate && Presentation.NotebookWidth < (step ? 680 : 560);
+            var icon = DrawRecipeHeader(item, output, snapshot, page, chosen,
+                () => DrawPinAction(page, chosen, output, goals, pinned, step, agentBelow));
+            if (agentBelow)
+            {
+                GUILayout.BeginHorizontal(GUILayout.ExpandHeight(false));
+                GUILayout.FlexibleSpace();
+                DrawAgentEntry(page, chosen, output, pinned, 30);
+                GUILayout.EndHorizontal();
+            }
+            return icon;
         }
         public void MeasureViewport(Rect viewport) { viewportHeight = viewport.height; }
         public void Render(IGameSnapshotView snapshot, bool navigationFixed = false)
@@ -134,9 +147,10 @@ namespace KeeperAssistantMod.Features.Recipes
             if (revealChoices != page || !state.MethodsOpen) revealChoices = null;
             if (page.item == null)
             {
+                SampleAgentCraft(null, null, KeeperRecipes.Page.Section.Default);
                 if (state.HasReturnStock && GUILayout.Button(T("sales.backStock"), Style.Back))
                     DeferUiChange(() => state.BackRecipe(snapshot));
-                DrawSearch(); DrawSearchResults(snapshot); Notebook.EndBlock(); return;
+                DrawSearch(); DrawOtherAgentOrder(); DrawSearchResults(snapshot); Notebook.EndBlock(); return;
             }
             var chosen = KeeperRecipes.Selected(index.Options(page.item), page);
             var output = chosen == null ? null : KeeperRecipes.Output(chosen, page.item);
@@ -156,6 +170,7 @@ namespace KeeperAssistantMod.Features.Recipes
             var uses = index.GroupedUses(UseItem(page, output), false);
             int useCount = uses.All.Count;
             var section = RecipeSection(page, chosen, useCount);
+            SampleAgentCraft(chosen, output, section);
             if (!navigationFixed)
             {
                 DrawNavigation(state.Browser, page, snapshot);
@@ -164,6 +179,7 @@ namespace KeeperAssistantMod.Features.Recipes
 
             bool craft = section == KeeperRecipes.Page.Section.Craft;
             var rootIcon = DrawItemHeader(snapshot, page, chosen, output, craft);
+            DrawOtherAgentOrder();
             string help = ItemKnowledge.Description(page.item, snapshot.Language);
             if (craft)
                 DrawCraft(snapshot, page, chosen, rootIcon, help);
@@ -218,6 +234,22 @@ namespace KeeperAssistantMod.Features.Recipes
             GUILayout.Space(Px(8));
             // The form interrupts the trunk while open, keeping its controls clear.
             RefreshPreview(snapshot, chosen, page);
+            SampleAgentDraft(snapshot);
+            if (agentCardStatus != null && agentCardStatus.IsBusy)
+            {
+                DrawAgentOrder();
+                return;
+            }
+            if (agentCardOutcome)
+            {
+                DrawAgentOutcome(page, chosen);
+                return;
+            }
+            if (agentDraft && pinPage == page)
+            {
+                DrawAgentDraft(snapshot);
+                return;
+            }
             if (pinPage != null)
             {
                 treeTop = DrawPinDraft(goals);
@@ -298,7 +330,7 @@ namespace KeeperAssistantMod.Features.Recipes
                 DeferUiChange(() =>
                 {
                     page.section = section;
-                    pinPage = null;
+                    CloseDraft();
                     state.List.y = 0;
                 });
         }
@@ -512,7 +544,7 @@ namespace KeeperAssistantMod.Features.Recipes
             float textHeight = Theme.Header.lineHeight + (showStock ? RecipeStyle.HeaderStock.lineHeight : 0);
             GUILayout.BeginVertical(GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(false));
             GUILayout.Space(Mathf.Max(0, Mathf.Round((iconSize - textHeight) * .5f)));
-            if (pinAction != null && MissingStation(chosen))
+            if (pinAction != null && !agentDraft && !agentCardOutcome && MissingStation(chosen))
             {
                 GUILayout.BeginHorizontal(GUILayout.ExpandHeight(false));
                 GUILayout.Label(ItemTitle(item), Theme.Header, GUILayout.ExpandWidth(false));

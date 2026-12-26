@@ -70,6 +70,8 @@ For NotebookPalette, NotebookTheme, NotebookShellTheme, NotebookLayout and Overl
 
 ### Catalog, sales and stock
 
+With the optional Agent, **Delegate** sits beside the goal action or below it in a narrow header. Draft, plan, work and outcome share the recipe body. Keep one primary action, display the selected amount beside its mode and put fuel on its own line. At 500 logical pixels the yield and the station move below the row. A missing station links to its blueprint where available. Receipt navigation must work from recipe search after the player leaves the recipe.
+
 - `recipes` → RecipesPanel and RecipeTheme (`recipes-catalog`, `recipe-craft`, `recipe-chain`, `recipe-methods`).
 - `uses` and `sales` → uses, buyers, prices and quantity (`recipe-uses`, `recipe-sales`).
 - Before opening village storage, verify no F7 hint, Stock row or recipe source. Set `fixture.openedStorages` with IDs from the save under test and check address, contents and markers. [Two-source example](../tools/ui-review/capture/cases-sources.json).

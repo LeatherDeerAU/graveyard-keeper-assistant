@@ -132,8 +132,29 @@ def expand_cases(cases):
 def validate_state(case):
     fields(case, "id screen language percent title dayOffset weekday quantity location phase item filter questId "
            "storage expandItem npc query expandFinder expandDialogue showHud hideWindow worldLabels pinDraft "
-           "markStorage scroll windowWidth windowHeight pinGoal opaqueHud compare goalMode fixture steps buildZone markStation experiment", "case")
+           "markStorage scroll windowWidth windowHeight pinGoal opaqueHud compare goalMode fixture steps buildZone markStation experiment "
+           "agentOrder agentRecipe agentReserve agentExpect agentStopAfter agentStoreBefore", "case")
     screen = case["screen"]
+    if any(key.startswith("agent") for key in case):
+        require(screen == "recipe-craft" and text(case.get("item")) and text(case.get("agentRecipe"))
+                and case.get("agentOrder") in ("preview", "refuse", "prepare", "execute", "resume", "cancel", "reopen")
+                and not (set(case) & {"fixture", "steps", "pinDraft", "pinGoal", "location", "weekday", "phase",
+                                      "experiment", "buildZone", "hideWindow", "markStation", "scroll"}),
+                "Use one unmodified recipe-craft case with a visible Agent order")
+        require(type(case.get("agentReserve", 0)) is int and 0 <= case.get("agentReserve", 0) <= 9999,
+                "Invalid agentReserve")
+        expected = case.get("agentExpect", {})
+        require(isinstance(expected, dict) and all(text(k) and type(v) is int and abs(v) <= 2147483647
+                for k, v in expected.items()), "agentExpect must map item IDs to signed changes in your bag")
+        require(bool(expected) or case["agentOrder"] in ("preview", "refuse"), "Give expected inventory changes")
+        if "agentStoreBefore" in case:
+            item = case["agentStoreBefore"]
+            require(case["agentOrder"] == "execute" and text(item) and item != case["item"]
+                    and expected.get(item) == 0 and expected.get(case["item"], 0) > 0,
+                    "A chest order must consume the stored input and deliver the requested output")
+        if "agentStopAfter" in case:
+            require(case["agentOrder"] == "resume" and text(case["agentStopAfter"])
+                    and expected.get(case["agentStopAfter"], 0) < 0, "Stop only after an expected input expense")
     if "buildZone" in case:
         require(screen == "recipe-craft" and text(case.get("item")) and text(case["buildZone"])
                 and not (case.get("pinDraft") or case.get("markStation")), "Select a building and a zone")
@@ -169,7 +190,7 @@ def validate_state(case):
     if "phase" in case:
         require(text(case["phase"]), "Expected a phase name")
     if "goalMode" in case:
-        require((case.get("pinDraft") or goal) and not case.get("questId") and screen != "quest-card"
+        require((case.get("pinDraft") or case.get("agentOrder") or goal) and not case.get("questId") and screen != "quest-card"
                 and case["goalMode"] in ("have", "craftMore"), "Invalid goalMode or missing recipe goal")
     if "fixture" in case:
         fixtures(case, goal)
